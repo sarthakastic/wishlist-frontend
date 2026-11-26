@@ -1,0 +1,39 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+import { AUTH_COOKIE_NAME } from "@/lib/config";
+
+const AUTH_PAGES = ["/login"];
+
+/**
+ * Optimistic route guard: only checks that the auth cookie exists. The backend
+ * still validates it on every request, and a 401 there sends the user back to
+ * /login (see QueryProvider).
+ */
+export function proxy(request: NextRequest) {
+  const { pathname, searchParams } = request.nextUrl;
+  const hasSession = request.cookies.has(AUTH_COOKIE_NAME);
+  const isAuthPage = AUTH_PAGES.some((p) => pathname.startsWith(p));
+
+  if (!hasSession && !isAuthPage) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
+  // `reason` means the app sent the user here (e.g. a rejected cookie), so stay
+  if (
+    hasSession &&
+    isAuthPage &&
+    !searchParams.has("reason") &&
+    !searchParams.has("error")
+  ) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  // Everything except Next internals, static files and images
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)",
+  ],
+};
