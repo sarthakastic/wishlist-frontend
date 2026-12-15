@@ -1,12 +1,11 @@
 import { CalendarDays } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { VisibilityBadge } from "@/components/wishlist/visibility-badge";
+import { artForWishlist, LineArt } from "@/components/wishlist/wishlist-art";
 import { WishlistProgress } from "@/components/wishlist/wishlist-progress";
 import { formatDate } from "@/lib/format";
-import { wishlistCover } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import type {
   WishlistProgress as Progress,
@@ -30,7 +29,7 @@ export function WishlistCard({
   return (
     <article
       className={cn(
-        "group relative overflow-hidden rounded-2xl bg-card shadow-soft ring-1 ring-border transition-shadow duration-300 focus-within:ring-2 focus-within:ring-gold hover:shadow-lift",
+        "group relative overflow-hidden rounded-2xl bg-card shadow-soft ring-1 ring-border transition-shadow duration-300 focus-within:ring-2 focus-within:ring-primary hover:shadow-lift",
         layout === "list" && "flex flex-col sm:flex-row",
       )}
     >
@@ -42,18 +41,10 @@ export function WishlistCard({
             : "aspect-[16/10] sm:aspect-auto sm:w-64 sm:shrink-0",
         )}
       >
-        <Image
-          src={wishlistCover(wishlist.id)}
-          alt=""
-          fill
-          sizes={
-            layout === "grid"
-              ? "(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
-              : "256px"
-          }
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+        <LineArt
+          kind={artForWishlist(wishlist)}
+          className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-plum/25 to-transparent" />
         <div className="absolute top-3 left-3">
           <VisibilityBadge visibility={wishlist.visibility} />
         </div>

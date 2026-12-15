@@ -48,7 +48,7 @@ export function VisibilityPicker({
               aria-checked={selected}
               onClick={() => onChange(option.value)}
               className={cn(
-                "flex items-start gap-3 rounded-xl border bg-white p-4 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "flex items-start gap-3 rounded-xl border bg-card p-4 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 selected
                   ? "border-burgundy ring-1 ring-burgundy"
                   : "border-border hover:border-gold",

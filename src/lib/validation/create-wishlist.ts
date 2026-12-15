@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   visibilitySchema,
+  wishlistIconSchema,
   wishlistTitleSchema,
   wishSchema,
 } from "@/lib/validation/wishlist";
@@ -22,6 +23,8 @@ export const createWishlistSchema = z.object({
   occasion: z.enum(OCCASION_TYPES, { error: "Choose an occasion" }),
   title: wishlistTitleSchema,
   visibility: visibilitySchema,
+  /** null until picked: the occasion's drawing is used */
+  icon: wishlistIconSchema,
   wishes: z.array(wishSchema).max(50, "Add up to 50 wishes at a time"),
   collaborators: z
     .array(

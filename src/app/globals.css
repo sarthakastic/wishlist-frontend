@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "../styles/landing.css";
 
 /* Light theme only: `dark:` utilities apply only under a .dark class we never set */
 @custom-variant dark (&:is(.dark *));

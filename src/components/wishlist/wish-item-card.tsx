@@ -26,6 +26,7 @@ import {
 import { useDeleteWish, useSetWishStatus } from "@/hooks/mutations/use-wish-mutations";
 import { formatAmount } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import type { WishFunding } from "@/types/domain/contribution";
 import type { Wish } from "@/types/domain/wishlist";
 
 function hostname(url: string) {
@@ -36,17 +37,43 @@ function hostname(url: string) {
   }
 }
 
-export function WishItemCard({ wish, canEdit }: { wish: Wish; canEdit: boolean }) {
+/** Who can pay towards this wish, and how much is already raised */
+export interface WishContributionState {
+  funding: WishFunding | undefined;
+  receivingEnabled: boolean;
+  commissionPercent: number;
+  isOwner: boolean;
+}
+
+function contributeBlocker(state: WishContributionState): string | null {
+  if (!state.funding) return "Loading…";
+  if (!state.receivingEnabled)
+    return "The wisher hasn't set up receiving contributions yet";
+  if (state.funding.remaining <= 0) return "Fully funded, or payments are in progress";
+  return null;
+}
+
+export function WishItemCard({
+  wish,
+  canEdit,
+  contributions,
+}: {
+  wish: Wish;
+  canEdit: boolean;
+  contributions: WishContributionState;
+}) {
   const [dialog, setDialog] = useState<"edit" | "delete" | "contribute" | null>(null);
   const setStatus = useSetWishStatus(wish.wishlistId);
   const deleteWish = useDeleteWish(wish.wishlistId);
   const fulfilled = wish.status === "finished";
+  const { funding } = contributions;
+  const blocker = contributeBlocker(contributions);
 
   return (
     <article
       className={cn(
         "flex flex-col rounded-2xl bg-card p-5 shadow-soft ring-1 ring-border transition-shadow hover:shadow-lift",
-        fulfilled && "bg-white/70",
+        fulfilled && "bg-card/70",
       )}
     >
       <div className="flex items-start gap-4">
@@ -97,6 +124,27 @@ export function WishItemCard({ wish, canEdit }: { wish: Wish; canEdit: boolean }
           <p className="text-lg font-medium text-burgundy tabular-nums">
             {formatAmount(wish.amount)}
           </p>
+          {funding && funding.raised > 0 ? (
+            <div className="space-y-1.5 pt-1">
+              <div
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={funding.percent}
+                aria-label={`${wish.title} funding`}
+                className="h-1.5 overflow-hidden rounded-full bg-blush"
+              >
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{ width: `${funding.percent}%` }}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground tabular-nums">
+                {formatAmount(funding.raised)} raised from {funding.contributionCount}{" "}
+                {funding.contributionCount === 1 ? "person" : "people"}
+              </p>
+            </div>
+          ) : null}
           {wish.url ? (
             <a
               href={wish.url}
@@ -142,8 +190,13 @@ export function WishItemCard({ wish, canEdit }: { wish: Wish; canEdit: boolean }
               {fulfilled ? "Reopen" : "Mark fulfilled"}
             </Button>
           ) : null}
-          {fulfilled ? null : (
-            <Button size="sm" onClick={() => setDialog("contribute")}>
+          {fulfilled || contributions.isOwner ? null : (
+            <Button
+              size="sm"
+              disabled={blocker !== null}
+              title={blocker ?? undefined}
+              onClick={() => setDialog("contribute")}
+            >
               <Gift data-icon="inline-start" />
               Contribute
             </Button>
@@ -151,11 +204,15 @@ export function WishItemCard({ wish, canEdit }: { wish: Wish; canEdit: boolean }
         </div>
       </div>
 
-      <ContributionDialog
-        wish={wish}
-        open={dialog === "contribute"}
-        onOpenChange={(open) => setDialog(open ? "contribute" : null)}
-      />
+      {funding && blocker === null ? (
+        <ContributionDialog
+          wish={wish}
+          funding={funding}
+          commissionPercent={contributions.commissionPercent}
+          open={dialog === "contribute"}
+          onOpenChange={(open) => setDialog(open ? "contribute" : null)}
+        />
+      ) : null}
       {canEdit ? (
         <>
           <WishFormDialog

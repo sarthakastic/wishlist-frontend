@@ -20,7 +20,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: House },
   { href: "/wishes", label: "My Wishes", icon: Sparkles },
-  { href: "/contributions", label: "Contributions", icon: HandCoins, comingSoon: true },
+  { href: "/contributions", label: "Contributions", icon: HandCoins },
   { href: "/occasions", label: "Occasions", icon: CalendarHeart, comingSoon: true },
   { href: "/secret-santa", label: "Secret Santa", icon: Gift, comingSoon: true },
   { href: "/saved", label: "Saved Wishes", icon: Bookmark, comingSoon: true },

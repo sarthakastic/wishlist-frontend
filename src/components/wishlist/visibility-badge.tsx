@@ -8,7 +8,7 @@ export function VisibilityBadge({ visibility }: { visibility: Visibility }) {
   return (
     <Badge
       variant="outline"
-      className="gap-1 border-white/60 bg-white/90 font-normal text-plum backdrop-blur"
+      className="gap-1 border-white/60 bg-white/90 font-normal text-[#090b0b] backdrop-blur"
     >
       {isPublic ? <Globe className="size-3" /> : <Lock className="size-3" />}
       {isPublic ? "Public" : "Private"}

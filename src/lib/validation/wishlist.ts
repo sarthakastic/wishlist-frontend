@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { WISHLIST_ICONS } from "@/types/domain/wishlist";
+
 // Limits mirror the backend's Pydantic schemas so errors surface before submit
 
 export const wishlistTitleSchema = z
@@ -10,9 +12,13 @@ export const wishlistTitleSchema = z
 
 export const visibilitySchema = z.enum(["public", "private"]);
 
+/** null: no icon chosen, a default is shown */
+export const wishlistIconSchema = z.enum(WISHLIST_ICONS).nullable();
+
 export const wishlistDetailsSchema = z.object({
   title: wishlistTitleSchema,
   visibility: visibilitySchema,
+  icon: wishlistIconSchema,
 });
 export type WishlistDetailsValues = z.infer<typeof wishlistDetailsSchema>;
 

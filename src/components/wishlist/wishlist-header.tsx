@@ -1,16 +1,15 @@
 "use client";
 
 import { CalendarDays, Plus, Share2, Users } from "lucide-react";
-import Image from "next/image";
 import { useState } from "react";
 
 import { ShareWishlistDialog } from "@/components/wishlist/share-wishlist-dialog";
 import { VisibilityBadge } from "@/components/wishlist/visibility-badge";
+import { artForWishlist, LineArt } from "@/components/wishlist/wishlist-art";
 import { WishlistActionsMenu } from "@/components/wishlist/wishlist-actions-menu";
 import { WishlistProgress } from "@/components/wishlist/wishlist-progress";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
-import { wishlistCover } from "@/lib/images";
 import type {
   WishlistDetail,
   WishlistProgress as Progress,
@@ -30,24 +29,17 @@ export function WishlistHeader({
 
   return (
     <header className="overflow-hidden rounded-3xl bg-card shadow-soft ring-1 ring-border">
-      <div className="relative aspect-[4/3] max-h-[340px] w-full sm:aspect-[16/5]">
-        <Image
-          src={wishlistCover(wishlist.id)}
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1280px) 1200px, 100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-plum/85 via-plum/35 to-plum/5" />
-        <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-4 sm:inset-x-10">
-          <div className="space-y-3 text-ivory">
-            <VisibilityBadge visibility={wishlist.visibility} />
-            <h1 className="text-3xl font-medium text-ivory sm:text-5xl">
-              {wishlist.title}
-            </h1>
-          </div>
+      <div className="flex flex-col-reverse bg-land-elevated sm:flex-row sm:items-stretch">
+        <div className="flex flex-1 flex-col justify-end gap-3 p-6 sm:p-10">
+          <VisibilityBadge visibility={wishlist.visibility} />
+          <h1 className="font-land-sans text-3xl font-medium tracking-[-0.04em] text-land-text sm:text-5xl">
+            {wishlist.title}
+          </h1>
         </div>
+        <LineArt
+          kind={artForWishlist(wishlist)}
+          className="h-48 sm:h-72 sm:w-[45%] sm:shrink-0"
+        />
       </div>
 
       <div className="flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">

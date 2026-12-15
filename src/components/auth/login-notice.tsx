@@ -22,13 +22,14 @@ export async function LoginNotice({
   if (!message) return null;
 
   const Icon = message.tone === "error" ? CircleAlert : Clock;
+  // Styled for the acid-lime sign-in pages
   return (
     <p
       role="status"
       className={
         message.tone === "error"
-          ? "flex items-center gap-2 rounded-xl bg-error-bg px-4 py-3 text-sm text-error-fg"
-          : "flex items-center gap-2 rounded-xl bg-info-bg px-4 py-3 text-sm text-info-fg"
+          ? "flex items-center gap-2 rounded-2xl border border-land-lime bg-land-elevated px-4 py-3 text-sm text-land-text"
+          : "flex items-center gap-2 rounded-2xl border border-land-border bg-land-elevated px-4 py-3 text-sm text-land-muted"
       }
     >
       <Icon className="size-4 shrink-0" />

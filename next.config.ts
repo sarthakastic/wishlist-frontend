@@ -9,9 +9,6 @@ const nextConfig: NextConfig = {
     // Royalty-free Unsplash photography used for occasion imagery
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
   },
-  async redirects() {
-    return [{ source: "/", destination: "/dashboard", permanent: false }];
-  },
   turbopack: {
     root: path.join(__dirname),
     rules: {

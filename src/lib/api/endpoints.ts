@@ -16,5 +16,16 @@ export const endpoints = {
       `/workspaces/${id}/contributors/${userId}`,
     items: (id: number) => `/workspaces/${id}/items`,
     item: (id: number, itemId: number) => `/workspaces/${id}/items/${itemId}`,
+    contributions: (id: number) => `/workspaces/${id}/contributions`,
+  },
+  receivingAccount: {
+    me: "/receiving-account/me",
+    refresh: "/receiving-account/me/refresh",
+  },
+  contributions: {
+    create: "/contributions",
+    mine: "/contributions/me",
+    received: "/contributions/received",
+    detail: (id: number) => `/contributions/${id}`,
   },
 } as const;

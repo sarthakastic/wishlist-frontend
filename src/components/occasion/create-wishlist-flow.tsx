@@ -2,12 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Globe, Lock, Plus, Trash2, X } from "lucide-react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useFieldArray, useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 
+import { artForOccasion, IconPicker, LineArt } from "@/components/wishlist/wishlist-art";
 import { ComingSoonBadge, ComingSoonNote } from "@/components/common/coming-soon";
 import { fieldA11y, FormField } from "@/components/common/form-field";
 import { OccasionSelector } from "@/components/occasion/occasion-selector";
@@ -40,7 +40,13 @@ export function CreateWishlistFlow() {
 
   const form = useForm<CreateWishlistValues>({
     resolver: zodResolver(createWishlistSchema),
-    defaultValues: { title: "", visibility: "private", wishes: [], collaborators: [] },
+    defaultValues: {
+      title: "",
+      visibility: "private",
+      icon: null,
+      wishes: [],
+      collaborators: [],
+    },
     mode: "onTouched",
   });
 
@@ -54,6 +60,8 @@ export function CreateWishlistFlow() {
       {
         title: values.title,
         visibility: values.visibility,
+        // The occasion isn't stored, so its drawing is saved as the icon
+        icon: values.icon ?? artForOccasion(values.occasion),
         collaboratorEmails: values.collaborators.map((c) => c.email),
         wishes: values.wishes.map((w) => ({
           title: w.title,
@@ -174,11 +182,12 @@ function OccasionStep({ form }: { form: Form }) {
 }
 
 function DetailsStep({ form }: { form: Form }) {
-  const [occasionType, title] = useWatch({
+  const [occasionType, title, chosenIcon] = useWatch({
     control: form.control,
-    name: ["occasion", "title"],
+    name: ["occasion", "title", "icon"],
   });
   const occasion = getOccasion(occasionType ?? "custom");
+  const icon = chosenIcon ?? artForOccasion(occasion.type);
   const error = form.formState.errors.title?.message;
   return (
     <section className="grid gap-10 lg:grid-cols-[1fr_320px]">
@@ -196,6 +205,8 @@ function DetailsStep({ form }: { form: Form }) {
           />
         </FormField>
 
+        <IconPicker value={icon} onChange={(v) => form.setValue("icon", v)} />
+
         <fieldset
           disabled
           className="space-y-5 rounded-2xl border border-dashed border-border p-5"
@@ -207,19 +218,19 @@ function DetailsStep({ form }: { form: Form }) {
             <Textarea
               id="description"
               placeholder="A note for your guests"
-              className="bg-white/60"
+              className="bg-card"
             />
           </FormField>
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField id="event-date" label="Event date" optional>
-              <Input id="event-date" type="date" className="bg-white/60" />
+              <Input id="event-date" type="date" className="bg-card" />
             </FormField>
             <FormField id="location" label="Location" optional>
-              <Input id="location" placeholder="City or venue" className="bg-white/60" />
+              <Input id="location" placeholder="City or venue" className="bg-card" />
             </FormField>
           </div>
           <FormField id="cover" label="Cover image" optional>
-            <Input id="cover" type="file" accept="image/*" className="bg-white/60" />
+            <Input id="cover" type="file" accept="image/*" className="bg-card" />
           </FormField>
           <ComingSoonNote>
             Wisho can&apos;t store these details yet. They&apos;ll be enabled once the
@@ -230,21 +241,12 @@ function DetailsStep({ form }: { form: Form }) {
 
       <aside className="hidden lg:block">
         <div className="sticky top-28 overflow-hidden rounded-2xl shadow-soft ring-1 ring-border">
-          <div className="relative aspect-[4/5]">
-            <Image
-              src={occasion.image}
-              alt=""
-              fill
-              sizes="320px"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-plum/80 to-transparent" />
-            <div className="absolute inset-x-5 bottom-5 text-ivory">
-              <p className="eyebrow text-gold">{occasion.label}</p>
-              <p className="mt-2 font-heading text-2xl leading-tight">
-                {title || "Your wishlist"}
-              </p>
-            </div>
+          <LineArt kind={icon} className="aspect-square" />
+          <div className="bg-card p-5">
+            <p className="eyebrow text-gold">{occasion.label}</p>
+            <p className="mt-2 font-heading text-2xl leading-tight">
+              {title || "Your wishlist"}
+            </p>
           </div>
         </div>
       </aside>
@@ -430,19 +432,15 @@ function PreviewStep({ form }: { form: Form }) {
         description="This is how your wishlist will look to the people you share it with."
       />
       <div className="overflow-hidden rounded-3xl bg-card shadow-soft ring-1 ring-border">
-        <div className="relative aspect-[16/6]">
-          <Image
-            src={occasion.image}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 900px, 100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-plum/75 to-transparent" />
-          <div className="absolute inset-x-6 bottom-6 text-ivory sm:inset-x-10">
+        <div className="flex flex-col-reverse bg-land-elevated sm:flex-row">
+          <div className="flex flex-1 flex-col justify-end p-6 sm:p-10">
             <p className="eyebrow text-gold">{occasion.label}</p>
             <p className="mt-2 font-heading text-3xl sm:text-4xl">{values.title}</p>
           </div>
+          <LineArt
+            kind={values.icon ?? artForOccasion(occasion.type)}
+            className="h-44 sm:h-60 sm:w-[45%] sm:shrink-0"
+          />
         </div>
         <div className="grid gap-6 p-6 sm:grid-cols-3 sm:p-8">
           <Fact label="Wishes" value={String(values.wishes.length)} />

@@ -14,9 +14,9 @@ export function StepIndicator({ steps, current }: { steps: string[]; current: nu
               aria-current={active ? "step" : undefined}
               className={cn(
                 "grid size-8 shrink-0 place-items-center rounded-full text-xs font-medium transition-colors",
-                done && "bg-burgundy text-ivory",
-                active && "bg-white text-burgundy ring-2 ring-burgundy",
-                !done && !active && "bg-white text-muted-foreground ring-1 ring-border",
+                done && "bg-primary text-primary-foreground",
+                active && "bg-card text-burgundy ring-2 ring-primary",
+                !done && !active && "bg-card text-muted-foreground ring-1 ring-border",
               )}
             >
               {done ? <Check className="size-4" /> : index + 1}
@@ -32,7 +32,7 @@ export function StepIndicator({ steps, current }: { steps: string[]; current: nu
             {index < steps.length - 1 ? (
               <span
                 aria-hidden
-                className={cn("h-px flex-1", done ? "bg-burgundy" : "bg-border")}
+                className={cn("h-px flex-1", done ? "bg-primary" : "bg-border")}
               />
             ) : null}
           </li>

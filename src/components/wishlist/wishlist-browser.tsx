@@ -19,14 +19,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useCurrentUser } from "@/hooks/queries/use-current-user";
 import { useWishesProgressFor } from "@/hooks/queries/use-wishlist-progress";
 import { splitWishlists, useWishlists } from "@/hooks/queries/use-wishlists";
 import { cn } from "@/lib/utils";
 
 type Scope = "mine" | "others";
+
+// Filter controls in the lime theme: elevated pills, lime focus ring
+const FILTER =
+  "h-10 rounded-full border-land-border bg-land-elevated text-land-text shadow-none hover:border-land-text focus-visible:border-land-lime focus-visible:ring-land-lime/25";
 type VisibilityFilter = "all" | "public" | "private";
 type ProgressFilter = "all" | "open" | "complete";
 
@@ -78,16 +80,38 @@ export function WishlistBrowser() {
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-        <Tabs value={scope} onValueChange={(v) => setScope(v as Scope)}>
-          <TabsList className="h-11 bg-sand/70 p-1">
-            <TabsTrigger value="mine" className="px-4">
-              Created by me{wishlistsQuery.data ? ` · ${mine.length}` : ""}
-            </TabsTrigger>
-            <TabsTrigger value="others" className="px-4">
-              Shared & public{wishlistsQuery.data ? ` · ${others.length}` : ""}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <div role="tablist" aria-label="Wishlists" className="flex flex-wrap gap-2">
+          {(
+            [
+              ["mine", "Created by me", mine.length],
+              ["others", "Shared & public", others.length],
+            ] as const
+          ).map(([value, label, count]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={scope === value}
+              onClick={() => setScope(value)}
+              className={cn(
+                "flex h-10 items-center gap-2 rounded-full border px-4 text-sm transition-colors",
+                scope === value
+                  ? "border-land-lime bg-land-lime text-land-on-lime"
+                  : "border-land-border text-land-muted hover:border-land-text hover:text-land-text",
+              )}
+            >
+              {label}
+              <span
+                className={cn(
+                  "rounded-full px-1.5 text-xs tabular-nums",
+                  scope === value ? "bg-land-on-lime/15" : "bg-land-elevated",
+                )}
+              >
+                {wishlistsQuery.data ? count : "·"}
+              </span>
+            </button>
+          ))}
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-60">
@@ -97,7 +121,7 @@ export function WishlistBrowser() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name"
               aria-label="Search wishlists by name"
-              className="h-10 bg-white pl-9"
+              className={cn(FILTER, "w-full pl-9")}
             />
           </div>
           <Select
@@ -105,7 +129,7 @@ export function WishlistBrowser() {
             onValueChange={(v) => setVisibility(v as VisibilityFilter)}
           >
             <SelectTrigger
-              className="h-10 w-36 bg-white"
+              className={cn(FILTER, "w-40")}
               aria-label="Filter by visibility"
             >
               <SelectValue />
@@ -120,7 +144,7 @@ export function WishlistBrowser() {
             value={progressFilter}
             onValueChange={(v) => setProgressFilter(v as ProgressFilter)}
           >
-            <SelectTrigger className="h-10 w-40 bg-white" aria-label="Filter by status">
+            <SelectTrigger className={cn(FILTER, "w-40")} aria-label="Filter by status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -129,21 +153,35 @@ export function WishlistBrowser() {
               <SelectItem value="complete">All fulfilled</SelectItem>
             </SelectContent>
           </Select>
-          <ToggleGroup
-            type="single"
-            value={layout}
-            onValueChange={(v) => v && setLayout(v as "grid" | "list")}
-            variant="outline"
+          <div
+            role="radiogroup"
             aria-label="Layout"
-            className="hidden sm:flex"
+            className="hidden h-10 items-center rounded-full border border-land-border bg-land-elevated p-1 sm:flex"
           >
-            <ToggleGroupItem value="grid" aria-label="Grid view" className="size-10">
-              <LayoutGrid />
-            </ToggleGroupItem>
-            <ToggleGroupItem value="list" aria-label="List view" className="size-10">
-              <List />
-            </ToggleGroupItem>
-          </ToggleGroup>
+            {(
+              [
+                ["grid", "Grid view", LayoutGrid],
+                ["list", "List view", List],
+              ] as const
+            ).map(([value, label, Icon]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={layout === value}
+                aria-label={label}
+                onClick={() => setLayout(value)}
+                className={cn(
+                  "grid size-8 place-items-center rounded-full transition-colors",
+                  layout === value
+                    ? "bg-land-lime text-land-on-lime"
+                    : "text-land-muted hover:text-land-text",
+                )}
+              >
+                <Icon className="size-4" />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -202,8 +240,7 @@ export function WishlistBrowser() {
               actions={
                 <WishlistActionsMenu
                   wishlist={wishlist}
-                  // The list endpoint has no role; only the owner is known here
-                  role={wishlist.ownerId === userQuery.data?.id ? "owner" : null}
+                  role={wishlist.yourRole ?? null}
                 />
               }
             />

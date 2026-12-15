@@ -8,11 +8,13 @@ export interface ApiWorkspaceSummary {
   visibility: ApiVisibility;
   owner_id: number;
   created_at?: string | null;
+  icon?: string | null;
 }
 
 export interface ApiWorkspaceListResponse {
   count: number;
-  workspaces: Required<ApiWorkspaceSummary>[];
+  /** your_role is null when the wishlist is listed only because it's public */
+  workspaces: (Required<ApiWorkspaceSummary> & { your_role: ApiWorkspaceRole | null })[];
 }
 
 export interface ApiWorkspaceMember {
@@ -35,12 +37,14 @@ export interface ApiWorkspaceMutationResponse {
 export interface ApiWorkspaceCreateRequest {
   name: string;
   visibility?: ApiVisibility;
+  icon?: string | null;
   contributor_emails?: string[];
 }
 
 export interface ApiWorkspaceUpdateRequest {
   name?: string;
   visibility?: ApiVisibility;
+  icon?: string | null;
 }
 
 export interface ApiContributorAddRequest {

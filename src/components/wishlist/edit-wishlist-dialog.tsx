@@ -5,6 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { fieldA11y, FormField } from "@/components/common/form-field";
 import { VisibilityPicker } from "@/components/wishlist/visibility-picker";
+import { artForWishlist, IconPicker } from "@/components/wishlist/wishlist-art";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -34,10 +35,17 @@ export function EditWishlistDialog({
   const update = useUpdateWishlist(wishlist.id);
   const form = useForm<WishlistDetailsValues>({
     resolver: zodResolver(wishlistDetailsSchema),
-    values: { title: wishlist.title, visibility: wishlist.visibility },
+    values: {
+      title: wishlist.title,
+      visibility: wishlist.visibility,
+      icon: wishlist.icon,
+    },
   });
   const { errors } = form.formState;
-  const visibility = useWatch({ control: form.control, name: "visibility" });
+  const [visibility, icon] = useWatch({
+    control: form.control,
+    name: ["visibility", "icon"],
+  });
 
   const onSubmit = form.handleSubmit((values) =>
     update.mutate(values, {
@@ -48,12 +56,14 @@ export function EditWishlistDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-heading text-2xl text-plum">
             Edit wishlist
           </DialogTitle>
-          <DialogDescription>Rename it or change who can see it.</DialogDescription>
+          <DialogDescription>
+            Rename it, pick its icon or change who can see it.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-5" noValidate>
           <FormField id="edit-title" label="Wishlist name" error={errors.title?.message}>
@@ -62,6 +72,10 @@ export function EditWishlistDialog({
               {...form.register("title")}
             />
           </FormField>
+          <IconPicker
+            value={icon ?? artForWishlist(wishlist)}
+            onChange={(v) => form.setValue("icon", v, { shouldDirty: true })}
+          />
           <VisibilityPicker
             value={visibility}
             onChange={(v) => form.setValue("visibility", v, { shouldDirty: true })}

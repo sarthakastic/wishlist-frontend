@@ -1,6 +1,7 @@
 "use client";
 
-import { MessageSquareText, Sparkles } from "lucide-react";
+import { Landmark, MessageSquareText, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { ComingSoonBadge } from "@/components/common/coming-soon";
@@ -8,6 +9,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/error-state";
 import { ListSkeleton } from "@/components/common/loading-state";
 import { CollaboratorsPanel } from "@/components/wishlist/collaborators-panel";
+import { ContributionList } from "@/components/wishlist/contribution-list";
 import { WishFormDialog } from "@/components/wishlist/wish-form-dialog";
 import { WishItemCard } from "@/components/wishlist/wish-item-card";
 import { WishlistHeader } from "@/components/wishlist/wishlist-header";
@@ -15,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useWishlistFunding } from "@/hooks/queries/use-contributions";
 import { useWishlist } from "@/hooks/queries/use-wishlist";
 import { ApiError } from "@/lib/api/api-error";
 import { computeProgress, useWishes } from "@/hooks/queries/use-wishes";
@@ -26,6 +29,7 @@ export function WishlistDetailView({ wishlistId }: { wishlistId: number }) {
   const wishlistQuery = useWishlist(wishlistId);
   // Always load all wishes (for progress); filter client-side
   const wishesQuery = useWishes(wishlistId);
+  const fundingQuery = useWishlistFunding(wishlistId);
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [addOpen, setAddOpen] = useState(false);
 
@@ -51,6 +55,9 @@ export function WishlistDetailView({ wishlistId }: { wishlistId: number }) {
   const wishes = wishesQuery.data ?? [];
   const progress = wishesQuery.data ? computeProgress(wishesQuery.data) : undefined;
   const visible = filter === "all" ? wishes : wishes.filter((w) => w.status === filter);
+  const isOwner = wishlist.yourRole === "owner";
+  const funding = fundingQuery.data;
+  const paidContributions = funding?.contributions ?? [];
 
   return (
     <div className="animate-rise space-y-10">
@@ -60,10 +67,26 @@ export function WishlistDetailView({ wishlistId }: { wishlistId: number }) {
         onAddWish={canEdit ? () => setAddOpen(true) : undefined}
       />
 
+      {isOwner && funding && !funding.receivingEnabled ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-bg px-5 py-4 text-sm text-warning-fg">
+          <p className="flex items-start gap-2">
+            <Landmark className="mt-0.5 size-4 shrink-0" />
+            Set up receiving contributions so friends can pay towards your wishes.
+            Cashfree sends the money straight to your bank account.
+          </p>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/settings#receiving">Set up now</Link>
+          </Button>
+        </div>
+      ) : null}
+
       <Tabs defaultValue="wishes" className="gap-6">
         <TabsList className="h-11 bg-sand/70 p-1">
           <TabsTrigger value="wishes" className="px-4">
             Wishes{wishesQuery.data ? ` · ${wishes.length}` : ""}
+          </TabsTrigger>
+          <TabsTrigger value="contributions" className="px-4">
+            Contributions{funding ? ` · ${paidContributions.length}` : ""}
           </TabsTrigger>
           <TabsTrigger value="collaborators" className="px-4">
             Collaborators · {wishlist.collaborators.length}
@@ -118,9 +141,42 @@ export function WishlistDetailView({ wishlistId }: { wishlistId: number }) {
           ) : (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {visible.map((wish) => (
-                <WishItemCard key={wish.id} wish={wish} canEdit={canEdit} />
+                <WishItemCard
+                  key={wish.id}
+                  wish={wish}
+                  canEdit={canEdit}
+                  contributions={{
+                    funding: funding?.byWishId.get(wish.id),
+                    receivingEnabled: funding?.receivingEnabled ?? false,
+                    commissionPercent: funding?.commissionPercent ?? 0,
+                    isOwner,
+                  }}
+                />
               ))}
             </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="contributions">
+          {fundingQuery.isPending ? (
+            <ListSkeleton rows={3} />
+          ) : fundingQuery.isError ? (
+            <ErrorState
+              error={fundingQuery.error}
+              onRetry={() => fundingQuery.refetch()}
+            />
+          ) : (
+            <ContributionList
+              contributions={paidContributions}
+              showWish
+              asRecipient={isOwner}
+              emptyTitle="No contributions yet"
+              emptyDescription={
+                isOwner
+                  ? "When friends contribute towards your wishes, you'll see it here."
+                  : "Be the first to contribute towards one of these wishes."
+              }
+            />
           )}
         </TabsContent>
 

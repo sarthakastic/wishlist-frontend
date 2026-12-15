@@ -30,7 +30,7 @@ export function WishlistProgress({
         className="h-1.5 overflow-hidden rounded-full bg-blush"
       >
         <div
-          className="h-full rounded-full bg-gradient-to-r from-burgundy to-rose transition-[width] duration-700 ease-out"
+          className="h-full rounded-full bg-primary transition-[width] duration-700 ease-out"
           style={{ width: `${percent}%` }}
         />
       </div>

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { authService } from "@/services/auth.service";
 
-function GoogleMark() {
+export function GoogleMark() {
   return (
     <span className="grid size-7 place-items-center rounded-full bg-white">
       <svg viewBox="0 0 24 24" aria-hidden className="size-4">
