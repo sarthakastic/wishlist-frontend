@@ -37,8 +37,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next internals, static files and images
+  // Everything except the backend (/api, which does its own auth), Next internals,
+  // static files and images
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)",
   ],
 };
