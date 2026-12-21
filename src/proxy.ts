@@ -3,9 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_COOKIE_NAME } from "@/lib/config";
 
 const AUTH_PAGES = ["/login"];
-// Open to everyone, signed in or not: the landing page, its design candidates (/2, /3, …)
-// and the contact and policy pages (LEGAL_LINKS)
-const PUBLIC_PAGE = /^\/(\d+|contact|terms|privacy|refund-policy)?$/;
+// Open to everyone, signed in or not: the contact and policy pages (LEGAL_LINKS)
+const PUBLIC_PAGE = /^\/(contact|terms|privacy|refund-policy)$/;
 
 /**
  * Optimistic route guard: only checks that the auth cookie exists. The backend
@@ -18,6 +17,14 @@ export function proxy(request: NextRequest) {
   const isAuthPage = AUTH_PAGES.some((p) => pathname.startsWith(p));
 
   if (PUBLIC_PAGE.test(pathname)) return NextResponse.next();
+
+  // The landing page is for visitors; signed-in users go straight to their dashboard.
+  // A stale cookie is caught there: the API's 401 sends them to /login?reason=…
+  if (pathname === "/") {
+    return hasSession
+      ? NextResponse.redirect(new URL("/dashboard", request.url))
+      : NextResponse.next();
+  }
 
   if (!hasSession && !isAuthPage) {
     return NextResponse.redirect(new URL("/login", request.url));

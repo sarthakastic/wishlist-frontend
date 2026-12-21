@@ -23,8 +23,8 @@ export function RailShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-svh">
       <aside className="sticky top-0 hidden h-svh w-20 shrink-0 flex-col items-center justify-between bg-land-lime py-6 text-land-on-lime md:flex">
         <Link
-          href="/"
-          aria-label="Wisho home"
+          href="/dashboard"
+          aria-label="Dashboard"
           className="text-2xl font-semibold tracking-[-0.06em]"
         >
           w.
