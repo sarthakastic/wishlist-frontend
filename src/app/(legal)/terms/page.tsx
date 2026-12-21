@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BusinessInfo } from "@/components/legal/business-info";
-import { LegalPage, LegalSection, ToConfirm } from "@/components/legal/legal-page";
+import { LegalPage, LegalSection } from "@/components/legal/legal-page";
 import { BUSINESS } from "@/lib/business";
 
 export const metadata: Metadata = {
@@ -75,14 +75,18 @@ export default function TermsPage() {
       <LegalSection title="Legal details">
         <ul>
           <li>
-            Governing law and courts:{" "}
-            <ToConfirm>the state or city whose courts apply</ToConfirm>
+            <strong>Governing law and courts:</strong> these terms are governed by the
+            laws of India. The courts at New Delhi have exclusive jurisdiction over any
+            dispute.
           </li>
           <li>
-            Limits on liability: <ToConfirm>wording from a legal adviser</ToConfirm>
+            <strong>Limits on liability:</strong> Wisho is provided &quot;as is&quot;, and
+            payments are processed by Cashfree Payments. To the extent the law allows, we
+            aren&apos;t liable for indirect losses. Nothing in these terms limits rights
+            you have under Indian consumer law.
           </li>
           <li>
-            Effective date: <ToConfirm>date these terms take effect</ToConfirm>
+            <strong>Effective date:</strong> 22 December 2026.
           </li>
         </ul>
       </LegalSection>

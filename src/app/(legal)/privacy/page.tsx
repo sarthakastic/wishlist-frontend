@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { BusinessInfo } from "@/components/legal/business-info";
-import { LegalPage, LegalSection, ToConfirm } from "@/components/legal/legal-page";
+import { LegalPage, LegalSection } from "@/components/legal/legal-page";
 import { BUSINESS } from "@/lib/business";
 
 export const metadata: Metadata = {
@@ -71,8 +71,9 @@ export default function PrivacyPage() {
             settlement. Each has its own privacy policy.
           </li>
           <li>
-            <strong>Hosting and other providers:</strong>{" "}
-            <ToConfirm>list of providers that store or process data</ToConfirm>
+            <strong>Hosting and other providers:</strong> Vercel hosts the website and
+            app, and Neon hosts the database where your account, wishlists and
+            contribution records are stored.
           </li>
         </ul>
       </LegalSection>
@@ -87,16 +88,18 @@ export default function PrivacyPage() {
       <LegalSection title="Keeping and deleting your data">
         <ul>
           <li>
-            How long we keep data:{" "}
-            <ToConfirm>retention period for account and payment records</ToConfirm>
+            <strong>How long we keep data:</strong> your account and wishlists for as long
+            as your account exists. When you ask us to delete your account, we delete
+            them, except contribution and payment records, which we keep for as long as
+            Indian law requires (for example, tax and accounting rules).
           </li>
           <li>
             To ask about, correct or delete your data, email{" "}
-            <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>. Response time:{" "}
-            <ToConfirm>how quickly requests are answered</ToConfirm>
+            <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>. We reply within 15
+            days.
           </li>
           <li>
-            Effective date: <ToConfirm>date this policy takes effect</ToConfirm>
+            <strong>Effective date:</strong> 22 December 2026.
           </li>
         </ul>
       </LegalSection>

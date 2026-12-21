@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { BusinessInfo } from "@/components/legal/business-info";
-import { LegalPage, LegalSection, ToConfirm } from "@/components/legal/legal-page";
+import { LegalPage, LegalSection } from "@/components/legal/legal-page";
 import { BUSINESS } from "@/lib/business";
 
 export const metadata: Metadata = {
@@ -35,17 +35,25 @@ export default function RefundPolicyPage() {
           <a href={BUSINESS.phoneHref}>{BUSINESS.phone}</a> with the wish you contributed
           to, the amount, the payment date and the reason.
         </p>
+        <p>We refund a contribution when:</p>
+        <ul>
+          <li>you were charged twice for the same contribution</li>
+          <li>you were charged a different amount from the one you chose</li>
+          <li>money left your account but the contribution was not recorded as paid</li>
+          <li>the payment was made without your permission</li>
+        </ul>
+        <p>
+          Contributions are gifts, so we don&apos;t refund a paid contribution because you
+          changed your mind.
+        </p>
         <ul>
           <li>
-            When a refund is given:{" "}
-            <ToConfirm>which cases qualify, such as duplicate payments</ToConfirm>
+            <strong>Time limit for asking:</strong> within 7 days of the payment.
           </li>
           <li>
-            Time limit for asking: <ToConfirm>number of days after payment</ToConfirm>
-          </li>
-          <li>
-            Time for the money to reach you:{" "}
-            <ToConfirm>number of working days after approval</ToConfirm>
+            <strong>Time for the money to reach you:</strong> 7 to 10 working days after
+            we approve the refund. It goes back to the same card, bank account or UPI ID
+            you paid with.
           </li>
         </ul>
       </LegalSection>
@@ -66,9 +74,7 @@ export default function RefundPolicyPage() {
       </LegalSection>
 
       <LegalSection title="Effective date">
-        <p>
-          <ToConfirm>date this policy takes effect</ToConfirm>
-        </p>
+        <p>This policy takes effect on 22 December 2026.</p>
       </LegalSection>
 
       <LegalSection title="Contact">
