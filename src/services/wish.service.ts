@@ -19,6 +19,9 @@ function toWish(item: ApiItem): Wish {
     amount: Number(item.amount),
     url: item.url,
     status: item.status,
+    reservation: item.reservation
+      ? { byYou: item.reservation.by_you, until: item.reservation.until }
+      : null,
   };
 }
 
@@ -73,6 +76,22 @@ export const wishService = {
     const { data } = await apiClient.put<ApiItemMutationResponse>(
       endpoints.workspaces.item(wishlistId, wishId),
       body,
+    );
+    return toWish(data.item);
+  },
+
+  /** Reserve a wish to give it in person */
+  async reserve(wishlistId: number, wishId: number): Promise<Wish> {
+    const { data } = await apiClient.post<ApiItemMutationResponse>(
+      endpoints.workspaces.itemReservation(wishlistId, wishId),
+    );
+    return toWish(data.item);
+  },
+
+  /** Release a reservation (the gifter who made it, or the wishlist owner) */
+  async release(wishlistId: number, wishId: number): Promise<Wish> {
+    const { data } = await apiClient.delete<ApiItemMutationResponse>(
+      endpoints.workspaces.itemReservation(wishlistId, wishId),
     );
     return toWish(data.item);
   },

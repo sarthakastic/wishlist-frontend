@@ -1,17 +1,20 @@
 "use client";
 
-import { ArrowRight, Check, EyeOff, Landmark } from "lucide-react";
+import { ArrowRight, Check, EyeOff, HandHeart, Landmark } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 
 import { cn } from "@/lib/utils";
 
-const HEADLINE: { word: string; accent?: boolean }[] = [
-  { word: "Gifts" },
-  { word: "they’ll" },
-  { word: "actually", accent: true },
-  { word: "wish" },
-  { word: "for." },
+// `lineBreak` starts the second sentence on a new line
+const HEADLINE: { word: string; accent?: boolean; lineBreak?: boolean }[] = [
+  { word: "The" },
+  { word: "best" },
+  { word: "gifts" },
+  { word: "aren’t" },
+  { word: "guessed." },
+  { word: "They’re", lineBreak: true },
+  { word: "wished for.", accent: true },
 ];
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
@@ -30,26 +33,29 @@ export function Hero() {
             style={delay(0)}
           >
             <span className="l-pulse-dot size-2 rounded-full bg-land-lime" />
-            Gift it whole, or chip in together
+            Gift it whole, chip in, or give it in person
           </p>
 
-          <h1 className="mt-7 font-land-sans text-[clamp(2.9rem,7.4vw,6.2rem)] leading-[0.95] font-medium tracking-[-0.055em] text-land-text">
-            {HEADLINE.map(({ word, accent }, index) => (
-              <span key={word} className="l-word">
-                <span style={delay(150 + index * 90)}>
-                  {accent ? (
-                    <span
-                      data-play
-                      className="l-mark font-land-serif font-normal tracking-[-0.02em] italic"
-                      style={{ "--md": "1000ms" } as CSSProperties}
-                    >
-                      {word}
-                    </span>
-                  ) : (
-                    word
-                  )}
+          <h1 className="mt-7 font-land-sans text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.95] font-medium tracking-[-0.055em] text-land-text">
+            {HEADLINE.map(({ word, accent, lineBreak }, index) => (
+              <Fragment key={word}>
+                {lineBreak ? <br /> : null}
+                <span className="l-word">
+                  <span style={delay(150 + index * 90)}>
+                    {accent ? (
+                      <span
+                        data-play
+                        className="l-mark font-land-serif font-normal tracking-[-0.02em] italic"
+                        style={{ "--md": "1000ms" } as CSSProperties}
+                      >
+                        {word}
+                      </span>
+                    ) : (
+                      word
+                    )}
+                  </span>
                 </span>
-              </span>
+              </Fragment>
             ))}
           </h1>
 
@@ -58,8 +64,8 @@ export function Hero() {
             style={delay(700)}
           >
             Make a wishlist for any occasion and share one link. Friends can gift a wish
-            on their own or chip in together, and every rupee goes straight to the
-            wisher&apos;s bank account, with no platform fee.
+            on their own, chip in together, or reserve it to hand over in person. Every
+            rupee goes straight to the wisher&apos;s bank account, with no platform fee.
           </p>
 
           <div
@@ -164,17 +170,17 @@ function HeroPreview() {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-          {[
-            { name: "Dyson airwrap", pct: 100 },
-            { name: "Weekend in Goa", pct: 38 },
-          ].map((wish) => (
-            <div key={wish.name} className="rounded-2xl border border-land-border p-4">
-              <p className="truncate">{wish.name}</p>
-              <p className="mt-1 text-xs text-land-muted">
-                {wish.pct === 100 ? "Gifted in full by Meera" : `${wish.pct}% raised`}
-              </p>
-            </div>
-          ))}
+          <div className="rounded-2xl border border-land-border p-4">
+            <p className="truncate">Dyson airwrap</p>
+            <p className="mt-1 text-xs text-land-muted">Gifted in full by Meera</p>
+          </div>
+          <div className="rounded-2xl border border-land-border p-4">
+            <p className="truncate">Cookware set</p>
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-land-accent">
+              <HandHeart className="size-3.5 shrink-0" />
+              Gifting in person
+            </p>
+          </div>
         </div>
       </div>
 

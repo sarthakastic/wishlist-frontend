@@ -86,3 +86,31 @@ export function useDeleteWish(wishlistId: number) {
     onError: (error) => toast.error(error.message),
   });
 }
+
+/** Reserve a wish to gift in person, or release it. Refreshes wishes and funding. */
+export function useWishReservation(wishlistId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ wishId, reserve }: { wishId: number; reserve: boolean }) =>
+      reserve
+        ? wishService.reserve(wishlistId, wishId)
+        : wishService.release(wishlistId, wishId),
+    onSuccess: (wish) =>
+      toast.success(
+        wish.reservation
+          ? "Reserved. It's yours to gift in person."
+          : "Reservation released",
+      ),
+    onError: (error) => toast.error(error.message),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.wishlists.wishesRoot(wishlistId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.wishlists.funding(wishlistId),
+        }),
+      ]),
+  });
+}

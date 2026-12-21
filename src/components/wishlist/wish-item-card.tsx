@@ -5,9 +5,11 @@ import {
   Ellipsis,
   ExternalLink,
   Gift,
+  HandHeart,
   Pencil,
   RotateCcw,
   Trash2,
+  Undo2,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -23,8 +25,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useDeleteWish, useSetWishStatus } from "@/hooks/mutations/use-wish-mutations";
-import { formatAmount } from "@/lib/format";
+import {
+  useDeleteWish,
+  useSetWishStatus,
+  useWishReservation,
+} from "@/hooks/mutations/use-wish-mutations";
+import { formatAmount, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { WishFunding } from "@/types/domain/contribution";
 import type { Wish } from "@/types/domain/wishlist";
@@ -45,11 +51,20 @@ export interface WishContributionState {
   isOwner: boolean;
 }
 
-function contributeBlocker(state: WishContributionState): string | null {
+function contributeBlocker(wish: Wish, state: WishContributionState): string | null {
+  if (wish.reservation) return "Someone is gifting this in person";
   if (!state.funding) return "Loading…";
   if (!state.receivingEnabled)
     return "The wisher hasn't set up receiving contributions yet";
   if (state.funding.remaining <= 0) return "Fully funded, or payments are in progress";
+  return null;
+}
+
+/** Reserving is only for wishes nobody has paid, or is paying, towards */
+function reserveBlocker(wish: Wish, funding: WishFunding | undefined): string | null {
+  if (!funding) return "Loading…";
+  if (funding.raised > 0 || funding.remaining < wish.amount)
+    return "Friends have already chipped in for this wish";
   return null;
 }
 
@@ -62,12 +77,18 @@ export function WishItemCard({
   canEdit: boolean;
   contributions: WishContributionState;
 }) {
-  const [dialog, setDialog] = useState<"edit" | "delete" | "contribute" | null>(null);
+  const [dialog, setDialog] = useState<
+    "edit" | "delete" | "contribute" | "reserve" | null
+  >(null);
   const setStatus = useSetWishStatus(wish.wishlistId);
   const deleteWish = useDeleteWish(wish.wishlistId);
+  const reservation = useWishReservation(wish.wishlistId);
   const fulfilled = wish.status === "finished";
   const { funding } = contributions;
-  const blocker = contributeBlocker(contributions);
+  const blocker = contributeBlocker(wish, contributions);
+  const reserved = !fulfilled ? wish.reservation : null;
+  const isGifter = !fulfilled && !contributions.isOwner;
+  const reserveBlocked = reserveBlocker(wish, funding);
 
   return (
     <article
@@ -109,6 +130,16 @@ export function WishItemCard({
                     <Pencil />
                     Edit
                   </DropdownMenuItem>
+                  {reserved && contributions.isOwner ? (
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        reservation.mutate({ wishId: wish.id, reserve: false })
+                      }
+                    >
+                      <Undo2 />
+                      Release reservation
+                    </DropdownMenuItem>
+                  ) : null}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     variant="destructive"
@@ -164,10 +195,22 @@ export function WishItemCard({
           variant="outline"
           className={cn(
             "border-transparent font-medium",
-            fulfilled ? "bg-success-bg text-success-fg" : "bg-warning-bg text-warning-fg",
+            fulfilled
+              ? "bg-success-bg text-success-fg"
+              : reserved
+                ? "bg-sand text-burgundy"
+                : "bg-warning-bg text-warning-fg",
           )}
+          title={reserved ? `Reserved until ${formatDate(reserved.until)}` : undefined}
         >
-          {fulfilled ? "Fulfilled" : "Still wished for"}
+          {reserved ? <HandHeart data-icon="inline-start" /> : null}
+          {fulfilled
+            ? "Fulfilled"
+            : reserved?.byYou
+              ? "You're gifting this in person"
+              : reserved
+                ? "Reserved to gift in person"
+                : "Still wished for"}
         </Badge>
         <div className="flex gap-2">
           {canEdit ? (
@@ -190,7 +233,30 @@ export function WishItemCard({
               {fulfilled ? "Reopen" : "Mark fulfilled"}
             </Button>
           ) : null}
-          {fulfilled || contributions.isOwner ? null : (
+          {isGifter && reserved?.byYou ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={reservation.isPending}
+              onClick={() => reservation.mutate({ wishId: wish.id, reserve: false })}
+            >
+              <Undo2 data-icon="inline-start" />
+              Release
+            </Button>
+          ) : null}
+          {isGifter && !reserved ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={reserveBlocked !== null}
+              title={reserveBlocked ?? "Reserve it and give it in person"}
+              onClick={() => setDialog("reserve")}
+            >
+              <HandHeart data-icon="inline-start" />
+              Gift in person
+            </Button>
+          ) : null}
+          {isGifter && !reserved ? (
             <Button
               size="sm"
               disabled={blocker !== null}
@@ -200,10 +266,27 @@ export function WishItemCard({
               <Gift data-icon="inline-start" />
               Contribute
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
 
+      {isGifter && !reserved ? (
+        <ConfirmDialog
+          open={dialog === "reserve"}
+          onOpenChange={(open) => setDialog(open ? "reserve" : null)}
+          title={`Gift “${wish.title}” in person?`}
+          description="We'll reserve it for you for 30 days so nobody else buys it or chips in. The wisher sees it's reserved, but not by whom. You can release it any time."
+          confirmLabel="Reserve it"
+          tone="default"
+          pending={reservation.isPending}
+          onConfirm={() =>
+            reservation.mutate(
+              { wishId: wish.id, reserve: true },
+              { onSuccess: () => setDialog(null) },
+            )
+          }
+        />
+      ) : null}
       {funding && blocker === null ? (
         <ContributionDialog
           wish={wish}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { LoginNotice } from "@/components/auth/login-notice";
-import { PosterSignIn } from "@/components/auth/variants/poster";
+import { PosterSignIn } from "@/components/auth/poster-sign-in";
 
 export const metadata: Metadata = { title: "Sign in" };
 

@@ -6,29 +6,38 @@ import {
   RotatingWords,
   SignInFinePrint,
 } from "@/components/auth/sign-in-parts";
+import { LivePreviewCard } from "@/components/auth/live-preview-card";
 import { Sticker } from "@/components/landing/hero";
 
-// Sign-in design 1: solid lime poster on the left, the form on a dark panel on the right
+// Sign-in page: lime poster on the left (greeting, then a live wishlist preview),
+// the form on a dark panel on the right
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export function PosterSignIn({ notice }: { notice: ReactNode }) {
   return (
-    <div className="grid min-h-svh lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid min-h-svh lg:h-svh lg:min-h-[40rem] lg:grid-cols-[1.1fr_1fr]">
       <section className="relative isolate flex flex-col overflow-hidden bg-land-lime px-6 py-6 text-land-on-lime sm:px-10 sm:py-8">
         <AuthTopBar onLime />
 
-        <div className="flex flex-1 flex-col justify-center py-16 lg:py-0">
-          <h2 className="font-land-sans text-[clamp(3.6rem,8.2vw,8.4rem)] leading-[0.82] font-semibold tracking-[-0.07em] text-land-on-lime uppercase">
-            <span className="l-word block">
-              <span style={delay(100)}>Welcome</span>
-            </span>
-            <span className="l-word block">
-              <span style={delay(220)}>back.</span>
-            </span>
-          </h2>
+        {/* Greeting at the top, then the wishlist friends will see */}
+        <div className="mt-12 pb-10 sm:mt-16 lg:mt-10 lg:pb-0">
+          <div className="relative">
+            <h2 className="flex flex-col items-start font-land-sans text-[clamp(3.2rem,6vw,6.2rem)] leading-[0.82] font-semibold tracking-[-0.07em] text-land-on-lime uppercase">
+              <span className="l-word block">
+                <span style={delay(100)}>Welcome</span>
+              </span>
+              <span className="l-word block">
+                <span style={delay(220)}>back.</span>
+              </span>
+            </h2>
+            <Sticker
+              ink
+              className="absolute top-1/2 right-0 hidden size-28 -translate-y-1/2 sm:grid sm:size-28"
+            />
+          </div>
           <p
-            className="l-fade-in mt-10 font-land-sans text-[clamp(1.6rem,3vw,2.4rem)] leading-tight font-medium tracking-[-0.03em]"
+            className="l-fade-in mt-6 font-land-sans text-[clamp(1.4rem,2.4vw,2rem)] leading-tight font-medium tracking-[-0.03em]"
             style={delay(600)}
           >
             Wishlists for{" "}
@@ -39,10 +48,11 @@ export function PosterSignIn({ notice }: { notice: ReactNode }) {
           </p>
         </div>
 
-        <Sticker
-          ink
-          className="absolute right-8 bottom-10 hidden sm:grid lg:right-12 lg:bottom-14"
-        />
+        {/* Hidden on small screens so the sign-in button stays near the top. On short
+            screens the panel's bottom edge crops the card. */}
+        <div className="relative mx-auto mt-12 hidden w-full max-w-md lg:block">
+          <LivePreviewCard delayMs={700} />
+        </div>
       </section>
 
       <section className="flex flex-col justify-center px-6 py-16 sm:px-12">

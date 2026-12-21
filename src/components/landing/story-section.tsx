@@ -1,20 +1,11 @@
 "use client";
 
-import { ArrowRight, Check, Gift, Landmark, Link2 } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Check, Gift, Landmark, Link2 } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { LandingNav } from "@/components/landing/landing-nav";
-import { Reveal } from "@/components/landing/reveal";
-import { Faq, LandingFooter, Mark } from "@/components/landing/sections";
 import { cn } from "@/lib/utils";
 
-// Design 5: scroll storytelling. A sticky phone changes as four short chapters scroll by.
-
-const LINKS = [
-  { href: "#story", label: "The story" },
-  { href: "#faq", label: "FAQ" },
-];
+// Scroll storytelling: a sticky phone changes as four short chapters scroll by.
 
 const CHAPTERS = [
   {
@@ -39,7 +30,16 @@ const CHAPTERS = [
   },
 ];
 
-export function StoryLanding() {
+export function StorySection({
+  id = "story",
+  header,
+  className,
+}: {
+  id?: string;
+  /** optional heading shown above the story */
+  header?: ReactNode;
+  className?: string;
+}) {
   const [active, setActive] = useState(0);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -59,122 +59,56 @@ export function StoryLanding() {
   }, []);
 
   return (
-    <>
-      <LandingNav links={LINKS} />
-      <main>
-        {/* Hero */}
-        <section className="relative isolate overflow-hidden px-4 pt-36 pb-20 text-center sm:px-6 sm:pt-48">
-          <div aria-hidden className="l-grid absolute inset-0 -z-10" />
-          <p
-            className="l-fade-in mx-auto inline-flex rounded-full bg-land-lime px-3 py-1 text-[0.7rem] font-semibold tracking-[0.18em] text-land-on-lime uppercase"
-            style={{ "--d": "0ms" } as CSSProperties}
-          >
-            A gift story
-          </p>
-          <h1 className="mx-auto mt-8 max-w-5xl font-land-sans text-[clamp(2.8rem,7vw,6rem)] leading-[0.95] font-medium tracking-[-0.055em] text-land-text">
-            <span className="l-word">
-              <span style={{ "--d": "120ms" } as CSSProperties}>How one link became</span>
-            </span>{" "}
-            <span className="l-word">
-              <span style={{ "--d": "260ms" } as CSSProperties}>
-                <Mark play delay={1000}>
-                  the perfect gift.
-                </Mark>
-              </span>
-            </span>
-          </h1>
-          <p
-            className="l-fade-in mx-auto mt-7 max-w-xl text-lg leading-relaxed text-land-muted"
-            style={{ "--d": "650ms" } as CSSProperties}
-          >
-            Four moments, one wedding, zero awkward conversations about money. Scroll to
-            see how Wisho works.
-          </p>
-          <a
-            href="#story"
-            className="l-fade-in mt-10 inline-flex h-12 items-center gap-2 rounded-full border border-land-border px-6 text-sm transition-colors hover:border-land-lime"
-            style={{ "--d": "800ms" } as CSSProperties}
-          >
-            Start the story ↓
-          </a>
-        </section>
+    <section id={id} className={cn("px-4 sm:px-6", className)}>
+      {header ? <div className="mx-auto max-w-6xl">{header}</div> : null}
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:self-start">
+          <div className="flex h-full items-center justify-center">
+            <Phone active={active} />
+          </div>
+        </div>
 
-        {/* Sticky story */}
-        <section id="story" className="scroll-mt-20 px-4 pb-24 sm:px-6">
-          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-20">
-            <div className="lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:self-start">
-              <div className="flex h-full items-center justify-center">
-                <Phone active={active} />
-              </div>
-            </div>
-
-            <div>
-              {CHAPTERS.map((chapter, index) => (
-                <div
-                  key={chapter.title}
-                  ref={(element) => {
-                    stepRefs.current[index] = element;
-                  }}
-                  data-step={index}
-                  className="flex min-h-[70vh] flex-col justify-center py-12"
-                >
-                  <div
+        <div>
+          {CHAPTERS.map((chapter, index) => (
+            <div
+              key={chapter.title}
+              ref={(element) => {
+                stepRefs.current[index] = element;
+              }}
+              data-step={index}
+              className="flex min-h-[70vh] flex-col justify-center py-12"
+            >
+              <div
+                className={cn(
+                  "transition-all duration-700",
+                  active === index ? "opacity-100" : "opacity-30 lg:translate-x-2",
+                )}
+              >
+                <p className="flex items-center gap-3 text-sm text-land-muted">
+                  <span
                     className={cn(
-                      "transition-all duration-700",
-                      active === index ? "opacity-100" : "opacity-30 lg:translate-x-2",
+                      "grid size-8 place-items-center rounded-full text-xs font-semibold transition-colors duration-500",
+                      active >= index
+                        ? "bg-land-lime text-land-on-lime"
+                        : "border border-land-border",
                     )}
                   >
-                    <p className="flex items-center gap-3 text-sm text-land-muted">
-                      <span
-                        className={cn(
-                          "grid size-8 place-items-center rounded-full text-xs font-semibold transition-colors duration-500",
-                          active >= index
-                            ? "bg-land-lime text-land-on-lime"
-                            : "border border-land-border",
-                        )}
-                      >
-                        {index + 1}
-                      </span>
-                      {chapter.kicker}
-                    </p>
-                    <h2 className="mt-6 font-land-sans text-[clamp(2rem,4vw,3.4rem)] leading-[1.02] font-medium tracking-[-0.045em] text-land-text">
-                      {chapter.title}
-                    </h2>
-                    <p className="mt-5 max-w-md text-lg leading-relaxed text-land-muted">
-                      {chapter.body}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                    {index + 1}
+                  </span>
+                  {chapter.kicker}
+                </p>
+                <h2 className="mt-6 font-land-sans text-[clamp(2rem,4vw,3.4rem)] leading-[1.02] font-medium tracking-[-0.045em] text-land-text">
+                  {chapter.title}
+                </h2>
+                <p className="mt-5 max-w-md text-lg leading-relaxed text-land-muted">
+                  {chapter.body}
+                </p>
+              </div>
             </div>
-          </div>
-        </section>
-
-        {/* Your turn */}
-        <section className="px-4 pb-28 sm:px-6">
-          <Reveal className="mx-auto max-w-6xl">
-            <div className="rounded-[2.5rem] bg-land-lime px-6 py-20 text-center text-land-on-lime sm:px-12">
-              <p className="text-xs font-semibold tracking-[0.2em] uppercase">
-                Chapter five
-              </p>
-              <h2 className="mx-auto mt-5 max-w-3xl font-land-sans text-[clamp(2.4rem,6vw,4.8rem)] leading-[0.98] font-medium tracking-[-0.05em] text-land-on-lime">
-                Your story starts with <Mark ink>one list.</Mark>
-              </h2>
-              <Link
-                href="/login"
-                className="group mt-10 inline-flex h-14 items-center gap-2 rounded-full bg-land-on-lime px-8 font-medium text-land-lime transition-transform duration-500 hover:-translate-y-0.5"
-              >
-                Write yours
-                <ArrowRight className="size-4 transition-transform duration-500 group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </Reveal>
-        </section>
-
-        <Faq />
-      </main>
-      <LandingFooter links={LINKS} />
-    </>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 

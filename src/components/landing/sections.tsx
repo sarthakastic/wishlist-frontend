@@ -3,6 +3,7 @@ import {
   CreditCard,
   EyeOff,
   Gift,
+  HandHeart,
   Landmark,
   Link2,
   Lock,
@@ -149,7 +150,7 @@ const STEPS = [
   {
     icon: Gift,
     title: "Friends gift it",
-    body: "One friend can gift a whole wish on their own, or many can each put in any amount. Cashfree sends the money straight to your bank account.",
+    body: "One friend can gift a whole wish, many can each put in any amount, or someone can reserve it to give in person. Cashfree sends the money straight to your bank account.",
   },
 ];
 
@@ -295,6 +296,35 @@ export function Features() {
             </Card>
           </Reveal>
 
+          {/* Gift in person: reserve a wish instead of paying online */}
+          <Reveal className="md:col-span-6">
+            <Card className="grid h-full items-center gap-8 p-8 sm:p-10 md:grid-cols-[1fr_auto]">
+              <div>
+                <IconTile>
+                  <HandHeart className="size-5" />
+                </IconTile>
+                <h3 className="mt-6 font-land-sans text-3xl font-medium tracking-tight text-land-text">
+                  Rather give it in person?
+                </h3>
+                <p className="mt-3 max-w-xl leading-relaxed text-land-muted">
+                  Reserve a wish and hand it over yourself. Nobody else can buy it or chip
+                  in while it’s reserved, so there are no duplicates. The wisher sees it’s
+                  taken care of, but not by whom.
+                </p>
+              </div>
+              <div className="w-full max-w-sm rounded-2xl bg-land-elevated p-5 md:w-80">
+                <div className="flex items-baseline justify-between text-sm">
+                  <span>Cookware set</span>
+                  <span className="text-land-muted">₹18,500</span>
+                </div>
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-land-lime px-3 py-1 text-xs font-medium text-land-on-lime">
+                  <HandHeart className="size-3.5" />
+                  Reserved to gift in person
+                </p>
+              </div>
+            </Card>
+          </Reveal>
+
           {/* Payments: wide card on lime */}
           <Reveal className="md:col-span-6">
             <div className="relative overflow-hidden rounded-3xl bg-land-lime p-8 text-land-on-lime sm:p-10">
@@ -381,6 +411,10 @@ const FAQS = [
   {
     q: "Can I gift a whole wish by myself?",
     a: "Yes. Choose “Gift the rest” to cover everything that’s left in one go. The wish is marked fulfilled as soon as it’s fully funded.",
+  },
+  {
+    q: "Can I give a gift in person instead of paying online?",
+    a: "Yes. Choose “Gift in person” on a wish nobody has chipped in for yet. It’s reserved for you for 30 days, so no one else buys it or pays towards it, and you can release it any time. The wisher sees that it’s reserved, but not by whom.",
   },
   {
     q: "Can I gift anonymously?",

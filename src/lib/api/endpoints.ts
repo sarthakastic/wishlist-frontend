@@ -16,6 +16,8 @@ export const endpoints = {
       `/workspaces/${id}/contributors/${userId}`,
     items: (id: number) => `/workspaces/${id}/items`,
     item: (id: number, itemId: number) => `/workspaces/${id}/items/${itemId}`,
+    itemReservation: (id: number, itemId: number) =>
+      `/workspaces/${id}/items/${itemId}/reservation`,
     contributions: (id: number) => `/workspaces/${id}/contributions`,
   },
   receivingAccount: {

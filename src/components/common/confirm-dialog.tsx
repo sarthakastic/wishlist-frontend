@@ -24,6 +24,7 @@ export function ConfirmDialog({
   confirmLabel = "Delete",
   onConfirm,
   pending = false,
+  tone = "destructive",
 }: {
   /** Omit and pass open/onOpenChange to control it from a menu item */
   trigger?: ReactNode;
@@ -34,6 +35,8 @@ export function ConfirmDialog({
   confirmLabel?: string;
   onConfirm: () => void;
   pending?: boolean;
+  /** "default" for a confirmation that isn't destructive */
+  tone?: "destructive" | "default";
 }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -54,7 +57,7 @@ export function ConfirmDialog({
               event.preventDefault();
               onConfirm();
             }}
-            className={buttonVariants({ variant: "destructive" })}
+            className={buttonVariants({ variant: tone })}
           >
             {pending ? "Working…" : confirmLabel}
           </AlertDialogAction>

@@ -43,6 +43,13 @@ export interface WishlistDetail extends WishlistSummary {
   collaborators: Collaborator[];
 }
 
+/** A gifter will give this wish in person, so no one can pay towards it meanwhile */
+export interface WishReservation {
+  byYou: boolean;
+  /** ISO date-time when the reservation lapses */
+  until: string;
+}
+
 export interface Wish {
   id: number;
   wishlistId: number;
@@ -50,6 +57,7 @@ export interface Wish {
   amount: number;
   url: string | null;
   status: WishStatus;
+  reservation: WishReservation | null;
 }
 
 export interface WishlistProgress {

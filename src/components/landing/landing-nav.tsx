@@ -11,6 +11,7 @@ export type NavLink = { href: string; label: string };
 
 const LINKS: NavLink[] = [
   { href: "#how", label: "How it works" },
+  { href: "#story", label: "Story" },
   { href: "#features", label: "Features" },
   { href: "#occasions", label: "Occasions" },
   { href: "#faq", label: "FAQ" },

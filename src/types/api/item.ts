@@ -1,5 +1,13 @@
 export type ApiItemStatus = "pending" | "finished";
 
+/** Set while a gifter has reserved the wish to give it in person; never says who */
+export interface ApiItemReservation {
+  /** true when the signed-in user is the one who reserved it */
+  by_you: boolean;
+  /** ISO date-time when the reservation lapses */
+  until: string;
+}
+
 export interface ApiItem {
   id: number;
   workspace_id: number;
@@ -7,6 +15,7 @@ export interface ApiItem {
   amount: number;
   url: string | null;
   status: ApiItemStatus;
+  reservation: ApiItemReservation | null;
 }
 
 export interface ApiItemListResponse {

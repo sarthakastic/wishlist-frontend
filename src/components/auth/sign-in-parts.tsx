@@ -7,25 +7,19 @@ import { Wordmark } from "@/components/landing/landing-nav";
 import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth.service";
 
-// Building blocks shared by the acid-lime sign-in designs (/login, /login/2 …)
+// Building blocks of the acid-lime sign-in page (/login)
 
 /**
  * Google OAuth on the backend: a full-page navigation that comes back to /dashboard with
- * the session cookie. `ink` = black pill with lime text, for lime surfaces.
+ * the session cookie.
  */
-export function LimeGoogleButton({
-  ink = false,
-  className,
-}: {
-  ink?: boolean;
-  className?: string;
-}) {
+export function LimeGoogleButton({ className }: { className?: string }) {
   return (
     <a
       href={authService.googleLoginUrl()}
       className={cn(
         "l-btn-shine group flex h-14 w-full items-center justify-center gap-3 rounded-full px-6 font-medium transition-transform duration-500 hover:-translate-y-0.5",
-        ink ? "bg-land-on-lime text-land-lime" : "bg-land-lime text-land-on-lime",
+        "bg-land-lime text-land-on-lime",
         className,
       )}
     >
