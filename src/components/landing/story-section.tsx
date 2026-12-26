@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-// Scroll storytelling: a sticky phone changes as four short chapters scroll by.
+// Scroll storytelling. Laptops: a sticky phone changes as four short chapters scroll
+// by. Smaller screens have no room for that, so each chapter carries its own phone.
 
 const CHAPTERS = [
   {
@@ -61,8 +62,8 @@ export function StorySection({
   return (
     <section id={id} className={cn("px-4 sm:px-6", className)}>
       {header ? <div className="mx-auto max-w-6xl">{header}</div> : null}
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-20">
-        <div className="lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:self-start">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="hidden lg:sticky lg:top-24 lg:block lg:h-[calc(100vh-8rem)] lg:self-start">
           <div className="flex h-full items-center justify-center">
             <Phone active={active} />
           </div>
@@ -76,12 +77,12 @@ export function StorySection({
                 stepRefs.current[index] = element;
               }}
               data-step={index}
-              className="flex min-h-[70vh] flex-col justify-center py-12"
+              className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 py-10 md:grid-cols-2 lg:flex lg:min-h-[70vh] lg:flex-col lg:items-stretch lg:justify-center lg:py-12"
             >
               <div
                 className={cn(
                   "transition-all duration-700",
-                  active === index ? "opacity-100" : "opacity-30 lg:translate-x-2",
+                  active !== index && "lg:translate-x-2 lg:opacity-30",
                 )}
               >
                 <p className="flex items-center gap-3 text-sm text-land-muted">
@@ -104,6 +105,11 @@ export function StorySection({
                   {chapter.body}
                 </p>
               </div>
+              <div className="flex justify-center lg:hidden">
+                <PhoneFrame>
+                  <div className="h-full px-5 pt-12 pb-6">{screenFor(index, true)}</div>
+                </PhoneFrame>
+              </div>
             </div>
           ))}
         </div>
@@ -114,31 +120,39 @@ export function StorySection({
 
 /** Phone mock: one screen per chapter, cross-fading as you scroll. */
 function Phone({ active }: { active: number }) {
-  const screens = [
-    <ListScreen key="list" />,
-    <ChatScreen key="chat" />,
-    <ProgressScreen key="progress" active={active === 2} />,
-    <BankScreen key="bank" />,
-  ];
-
   return (
-    <div className="relative h-[34rem] w-[17.5rem] rounded-[3rem] border border-land-border bg-land-surface p-3 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)]">
+    <PhoneFrame>
+      {CHAPTERS.map((chapter, index) => (
+        <div
+          key={chapter.title}
+          aria-hidden={active !== index}
+          className={cn(
+            "absolute inset-0 px-5 pt-12 pb-6 transition-all duration-700 ease-out",
+            active === index
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-6 opacity-0",
+          )}
+        >
+          {screenFor(index, active === index)}
+        </div>
+      ))}
+    </PhoneFrame>
+  );
+}
+
+function screenFor(chapter: number, active: boolean) {
+  if (chapter === 0) return <ListScreen />;
+  if (chapter === 1) return <ChatScreen />;
+  if (chapter === 2) return <ProgressScreen active={active} />;
+  return <BankScreen />;
+}
+
+function PhoneFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative h-[34rem] w-[17.5rem] max-w-full rounded-[3rem] border border-land-border bg-land-surface p-3 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)]">
       <div className="absolute top-3 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-land-bg" />
       <div className="relative h-full overflow-hidden rounded-[2.4rem] bg-land-bg">
-        {screens.map((screen, index) => (
-          <div
-            key={index}
-            aria-hidden={active !== index}
-            className={cn(
-              "absolute inset-0 px-5 pt-12 pb-6 transition-all duration-700 ease-out",
-              active === index
-                ? "translate-y-0 opacity-100"
-                : "pointer-events-none translate-y-6 opacity-0",
-            )}
-          >
-            {screen}
-          </div>
-        ))}
+        {children}
       </div>
     </div>
   );

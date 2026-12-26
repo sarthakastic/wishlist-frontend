@@ -63,8 +63,8 @@ export function ReceivingAccountPanel() {
           </h2>
           <p className="text-sm text-land-muted">
             Where friends&apos; contributions to your wishes are paid out. Cashfree
-            verifies your details and settles your share to this account the next working
-            day.
+            verifies your details and settles your share to this account, usually within 2
+            working days.
           </p>
         </div>
       </div>
@@ -109,7 +109,7 @@ function AccountSummary({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-land-border bg-land-elevated px-5 py-4">
-        <div className="space-y-1 text-sm">
+        <div className="min-w-0 space-y-1 text-sm [overflow-wrap:anywhere]">
           <p className="text-base font-medium">{account.accountHolder}</p>
           <p className="text-land-muted tabular-nums">
             {account.instrumentType === "upi"

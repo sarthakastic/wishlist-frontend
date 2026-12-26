@@ -36,8 +36,8 @@ export function SettingsView() {
           <ErrorNote onRetry={() => void refetch()} />
         </div>
       ) : (
-        <div className="mt-10 grid gap-6 xl:grid-cols-[1fr_22rem]">
-          <div className="space-y-6">
+        <div className="mt-10 grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="min-w-0 space-y-6">
             {/* Profile */}
             <section
               aria-labelledby="settings-profile"
@@ -63,9 +63,9 @@ export function SettingsView() {
                     <p className="truncate font-land-serif text-3xl italic">
                       {user.name}
                     </p>
-                    <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-land-muted">
-                      <Mail className="size-3.5" />
-                      {user.email}
+                    <p className="mt-1 flex items-center gap-1.5 text-sm text-land-muted">
+                      <Mail className="size-3.5 shrink-0" />
+                      <span className="truncate">{user.email}</span>
                     </p>
                   </div>
                 </div>
@@ -79,7 +79,7 @@ export function SettingsView() {
             <ReceivingAccountPanel />
           </div>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             {/* Appearance */}
             <section
               aria-labelledby="settings-appearance"

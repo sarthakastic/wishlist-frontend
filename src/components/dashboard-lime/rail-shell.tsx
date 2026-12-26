@@ -6,6 +6,7 @@ import { Suspense, type ReactNode } from "react";
 
 import {
   DASH_NAV,
+  isCurrentPage,
   LimeAvatar,
   MobileNavRow,
   SignOutButton,
@@ -25,7 +26,7 @@ export function RailShell({ children }: { children: ReactNode }) {
         <Link
           href="/dashboard"
           aria-label="Dashboard"
-          className="text-2xl font-semibold tracking-[-0.06em]"
+          className="grid size-12 place-items-center text-2xl font-semibold tracking-[-0.06em]"
         >
           w.
         </Link>
@@ -37,8 +38,10 @@ export function RailShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0 flex-1 px-4 py-6 pb-12 sm:px-8 lg:px-12">
-        {/* Phone: the rail becomes a row of lime links */}
-        <MobileNavRow className="mb-6" />
+        {/* Phone: the rail becomes a lime bar */}
+        <Suspense fallback={<MobileNavRow pathname={null} className="mb-6" />}>
+          <ActiveMobileNav />
+        </Suspense>
 
         <header className="flex items-center justify-between gap-4">
           <TodayLabel className="text-sm text-land-muted" />
@@ -58,15 +61,15 @@ function ActiveRailLinks() {
   return <RailLinks pathname={usePathname()} />;
 }
 
+function ActiveMobileNav() {
+  return <MobileNavRow pathname={usePathname()} className="mb-6" />;
+}
+
 function RailLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Main" className="flex flex-col gap-3">
       {DASH_NAV.map((item) => {
-        const active =
-          pathname !== null &&
-          (item.href === "/dashboard"
-            ? pathname.startsWith("/dashboard")
-            : pathname.startsWith(item.href));
+        const active = isCurrentPage(pathname, item.href);
         return (
           <Link
             key={item.href}

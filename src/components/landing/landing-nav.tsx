@@ -50,14 +50,14 @@ export function LandingNav({ links = LINKS }: { links?: NavLink[] }) {
       <nav
         aria-label="Main"
         className={cn(
-          "mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-full px-4 transition-all duration-500 ease-out sm:px-5",
+          "mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-full px-4 whitespace-nowrap transition-all duration-500 ease-out sm:px-5",
           scrolled
             ? "border border-land-border bg-land-bg/70 shadow-[0_20px_50px_-30px_rgb(0_0_0/0.6)] backdrop-blur-xl"
             : "border border-transparent",
         )}
       >
         <Wordmark />
-        <ul className="hidden items-center gap-7 text-sm text-land-muted md:flex">
+        <ul className="hidden items-center gap-5 text-sm text-land-muted min-[840px]:flex lg:gap-7">
           {links.map((link) => (
             <li key={link.href}>
               <a
@@ -73,16 +73,16 @@ export function LandingNav({ links = LINKS }: { links?: NavLink[] }) {
           <ThemeToggle />
           <Link
             href="/login"
-            className="hidden px-3 text-sm text-land-muted transition-colors hover:text-land-text sm:inline"
+            className="hidden px-3 py-3 text-sm text-land-muted transition-colors hover:text-land-text sm:inline"
           >
             Sign in
           </Link>
           <Link
             href="/login"
-            className="l-btn-shine inline-flex h-10 items-center gap-1.5 rounded-full bg-land-lime px-4 text-sm font-medium text-land-on-lime transition-colors hover:bg-land-lime-hover"
+            className="l-btn-shine inline-flex h-10 items-center gap-1.5 rounded-full bg-land-lime px-4 text-sm font-medium text-land-on-lime transition-colors hover:bg-land-lime-hover max-[319px]:px-3"
           >
             Start free
-            <ArrowUpRight className="size-4" />
+            <ArrowUpRight className="size-4 max-[319px]:hidden" />
           </Link>
         </div>
       </nav>

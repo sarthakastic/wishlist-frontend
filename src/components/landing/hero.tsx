@@ -26,7 +26,7 @@ export function Hero() {
       <div aria-hidden className="l-grid absolute inset-0 -z-10" />
       <div aria-hidden className="l-grain absolute inset-0 -z-10" />
 
-      <div className="mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-24 sm:gap-36 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
         <div>
           <p
             className="l-fade-in inline-flex items-center gap-2 rounded-full border border-land-border bg-land-surface/60 py-1.5 pr-4 pl-2 text-xs text-land-muted backdrop-blur"
@@ -36,7 +36,7 @@ export function Hero() {
             Gift it whole, chip in, or give it in person
           </p>
 
-          <h1 className="mt-7 font-land-sans text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.95] font-medium tracking-[-0.055em] text-land-text">
+          <h1 className="mt-7 font-land-sans text-[clamp(2.6rem,6vw,4.8rem)] leading-[0.95] font-medium tracking-[-0.055em] text-land-text">
             {HEADLINE.map(({ word, accent, lineBreak }, index) => (
               <Fragment key={word}>
                 {lineBreak ? <br /> : null}
@@ -184,11 +184,11 @@ function HeroPreview() {
         </div>
       </div>
 
-      <Sticker className="absolute -top-16 -right-2 z-10 sm:-right-12 lg:-top-20 lg:-right-16" />
+      <Sticker className="absolute -top-20 -right-3 z-10 size-24 sm:-top-28 sm:-right-12 lg:-right-4 xl:-right-16" />
 
       {/* Floating notifications */}
       <div
-        className="l-float l-card absolute -top-6 -left-4 flex items-center gap-3 rounded-2xl px-4 py-3 text-sm sm:-left-12"
+        className="l-float l-card absolute -top-12 -left-2 flex items-center gap-2 rounded-2xl px-3 py-2.5 text-xs sm:-left-12 sm:gap-3 sm:px-4 sm:text-sm"
         style={delay(0)}
       >
         <span className="grid size-8 place-items-center rounded-full bg-land-lime text-xs font-semibold text-land-on-lime">
@@ -200,17 +200,17 @@ function HeroPreview() {
         </div>
       </div>
       <div
-        className="l-float l-card absolute -right-3 bottom-24 hidden items-center gap-2 rounded-2xl px-4 py-3 text-xs sm:flex lg:-right-10"
+        className="l-float l-card absolute -right-3 bottom-24 hidden items-center gap-2 rounded-2xl px-4 py-3 text-xs sm:flex lg:-right-4 xl:-right-10"
         style={delay(1800)}
       >
         <EyeOff className="size-4 text-land-accent" />
         Anonymous gift · ₹1,000
       </div>
       <div
-        className="l-float l-card absolute -bottom-6 left-6 flex items-center gap-2 rounded-2xl px-4 py-3 text-xs"
+        className="l-float l-card absolute -bottom-8 left-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-2xl px-3 py-3 text-xs sm:left-6 sm:px-4"
         style={delay(900)}
       >
-        <Landmark className="size-4 text-land-accent" />
+        <Landmark className="size-4 shrink-0 text-land-accent" />
         Settles to their bank · usually 2 working days
       </div>
     </div>

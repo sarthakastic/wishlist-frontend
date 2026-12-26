@@ -186,7 +186,8 @@ export function SignOutButton({
       disabled={logout.isPending}
       aria-label="Sign out"
       className={cn(
-        "inline-flex items-center gap-2 text-sm text-land-muted transition-colors hover:text-land-text",
+        "inline-flex min-h-11 items-center gap-2 text-sm text-land-muted transition-colors hover:text-land-text",
+        compact && "size-12 justify-center",
         className,
       )}
     >
@@ -318,26 +319,44 @@ export function ErrorNote({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-/** Phone-only row of lime page links, for designs whose main nav is desktop-only */
-export function MobileNavRow({ className }: { className?: string }) {
+/** Is `href` the page being viewed, or the section it belongs to? */
+export function isCurrentPage(pathname: string | null, href: string) {
+  return pathname !== null && pathname.startsWith(href);
+}
+
+/** Phone-only lime bar of page links; the icon rail takes over from `md` */
+export function MobileNavRow({
+  pathname,
+  className,
+}: {
+  pathname: string | null;
+  className?: string;
+}) {
   return (
     <nav
       aria-label="Main"
       className={cn(
-        "-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 md:hidden [&::-webkit-scrollbar]:hidden",
+        "flex gap-1 rounded-3xl bg-land-lime p-1.5 text-land-on-lime md:hidden",
         className,
       )}
     >
-      {DASH_NAV.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className="flex shrink-0 items-center gap-2 rounded-full bg-land-lime px-4 py-2 text-sm text-land-on-lime"
-        >
-          <item.icon className="size-4" />
-          {item.label}
-        </Link>
-      ))}
+      {DASH_NAV.map((item) => {
+        const active = isCurrentPage(pathname, item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex flex-auto flex-col items-center gap-1 rounded-[1.1rem] px-1 py-2 text-[0.6875rem] font-medium whitespace-nowrap transition-colors",
+              active ? "bg-land-on-lime text-land-lime" : "active:bg-land-on-lime/10",
+            )}
+          >
+            <item.icon className="size-5" />
+            {item.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

@@ -93,7 +93,7 @@ export function WishItemCard({
   return (
     <article
       className={cn(
-        "flex flex-col rounded-2xl bg-card p-5 shadow-soft ring-1 ring-border transition-shadow hover:shadow-lift",
+        "flex min-w-0 flex-col rounded-2xl bg-card p-5 shadow-soft ring-1 ring-border transition-shadow hover:shadow-lift",
         fulfilled && "bg-card/70",
       )}
     >
@@ -110,7 +110,7 @@ export function WishItemCard({
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-heading text-lg leading-snug font-medium text-plum">
+            <h3 className="min-w-0 font-heading text-lg leading-snug font-medium [overflow-wrap:anywhere] text-plum">
               {wish.title}
             </h3>
             {canEdit ? (
@@ -181,7 +181,7 @@ export function WishItemCard({
               href={wish.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex max-w-full items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:text-burgundy hover:underline"
+              className="inline-flex max-w-full items-center gap-1 py-1.5 text-xs text-muted-foreground underline-offset-4 hover:text-burgundy hover:underline"
             >
               <span className="truncate">{hostname(wish.url)}</span>
               <ExternalLink className="size-3 shrink-0" />

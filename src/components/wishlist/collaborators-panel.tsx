@@ -34,7 +34,7 @@ export function CollaboratorsPanel({ wishlist }: { wishlist: WishlistDetail }) {
   const remove = useRemoveCollaborator(wishlist.id);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
       <section aria-labelledby="collaborators-heading" className="space-y-4">
         <h2 id="collaborators-heading" className="text-xl font-medium">
           People with access
@@ -44,7 +44,10 @@ export function CollaboratorsPanel({ wishlist }: { wishlist: WishlistDetail }) {
         ) : (
           <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-soft ring-1 ring-border">
             {wishlist.collaborators.map((person) => (
-              <li key={person.userId} className="flex items-center gap-4 px-5 py-4">
+              <li
+                key={person.userId}
+                className="flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-5"
+              >
                 <UserAvatar name={person.name ?? person.email} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-plum">

@@ -52,14 +52,17 @@ export function ContributionsView() {
         </p>
       </div>
 
-      {/* Totals */}
-      <section aria-label="Totals" className="mt-10 grid grid-cols-3 gap-3 sm:gap-4">
+      {/* Totals: on phones the received amount gets its own row */}
+      <section
+        aria-label="Totals"
+        className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
+      >
         <div
-          className="l-fade-in rounded-3xl bg-land-lime p-4 text-land-on-lime sm:p-5"
+          className="l-fade-in col-span-2 min-w-0 rounded-3xl bg-land-lime p-4 text-land-on-lime sm:col-span-1 sm:p-5"
           style={delay(100)}
         >
           <p className="text-xs font-semibold tracking-[0.16em] uppercase">Received</p>
-          <p className="mt-6 font-land-serif text-[clamp(1.6rem,4vw,2.4rem)] leading-none italic">
+          <p className="mt-6 font-land-serif text-[clamp(1.6rem,4vw,2.4rem)] leading-none [overflow-wrap:anywhere] italic">
             {received.isPending ? "…" : formatAmount(receivedTotal)}
           </p>
         </div>
@@ -77,7 +80,7 @@ export function ContributionsView() {
 
       {/* Given / received */}
       <section className="l-card mt-6 rounded-3xl p-4 sm:p-6">
-        <div role="tablist" aria-label="Contributions" className="flex gap-2">
+        <div role="tablist" aria-label="Contributions" className="flex flex-wrap gap-2">
           {(
             [
               ["given", "Given", ArrowUpRight, given.data?.length],
@@ -93,7 +96,7 @@ export function ContributionsView() {
               aria-controls="contrib-panel"
               onClick={() => setTab(id)}
               className={cn(
-                "flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors",
+                "flex items-center gap-2 rounded-full border px-3 py-2 text-sm transition-colors sm:px-4",
                 tab === id
                   ? "border-land-lime bg-land-lime text-land-on-lime"
                   : "border-land-border text-land-muted hover:border-land-text hover:text-land-text",
@@ -165,9 +168,9 @@ export function ContributionsView() {
 
 function Total({ label, value, d }: { label: string; value: string; d: number }) {
   return (
-    <div className="l-fade-in l-card rounded-3xl p-4 sm:p-5" style={delay(d)}>
+    <div className="l-fade-in l-card min-w-0 rounded-3xl p-4 sm:p-5" style={delay(d)}>
       <p className="text-xs tracking-[0.16em] text-land-muted uppercase">{label}</p>
-      <p className="mt-6 font-land-serif text-[clamp(1.6rem,4vw,2.4rem)] leading-none italic">
+      <p className="mt-6 font-land-serif text-[clamp(1.6rem,4vw,2.4rem)] leading-none [overflow-wrap:anywhere] italic">
         {value}
       </p>
     </div>
@@ -200,7 +203,7 @@ function ContributionRow({
       <LimeAvatar name={c.isMine ? "You" : name} src={c.contributor?.avatarUrl} />
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <p className="text-sm">
+          <p className="min-w-0 text-sm [overflow-wrap:anywhere]">
             <span className="font-medium">{c.isMine ? "You" : name}</span>{" "}
             <span className="text-land-muted">for</span>{" "}
             {c.wishlistId ? (

@@ -31,7 +31,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 
 export function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mt-5 max-w-3xl font-land-sans text-[clamp(2.2rem,5vw,3.8rem)] leading-[1.02] font-medium tracking-[-0.045em] text-land-text">
+    <h2 className="mt-5 max-w-3xl font-land-sans text-[clamp(2.2rem,5vw,3.8rem)] leading-[1.02] font-medium tracking-[-0.045em] text-land-text max-[319px]:text-3xl">
       {children}
     </h2>
   );

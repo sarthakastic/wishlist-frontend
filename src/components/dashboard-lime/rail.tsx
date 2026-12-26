@@ -35,9 +35,9 @@ export function RailDashboard() {
   return (
     <RailShell>
       <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
-        <div>
+        <div className="min-w-0">
           <h1
-            className="l-fade-in font-land-sans text-[clamp(2.4rem,5vw,4.2rem)] leading-[1] font-medium tracking-[-0.05em] text-land-text"
+            className="l-fade-in font-land-sans text-[clamp(2.4rem,5vw,4.2rem)] leading-[1] font-medium tracking-[-0.05em] [overflow-wrap:anywhere] text-land-text"
             style={delay(0)}
           >
             <Greeting name={data.user?.name} />.
@@ -60,12 +60,15 @@ export function RailDashboard() {
         <div className="mt-10 grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="min-w-0 space-y-6">
             {/* KPI strip (no money totals; those live on the Contributions page) */}
-            <section aria-label="Overview" className="grid grid-cols-3 gap-3 sm:gap-4">
+            <section
+              aria-label="Overview"
+              className="grid grid-cols-3 gap-2 max-[300px]:grid-cols-1 min-[400px]:gap-3 sm:gap-4"
+            >
               <div
-                className="l-fade-in rounded-3xl bg-land-lime p-4 text-land-on-lime sm:p-5"
+                className="l-fade-in rounded-3xl bg-land-lime p-3 text-land-on-lime min-[400px]:p-4 sm:p-5"
                 style={delay(100)}
               >
-                <p className="text-[0.65rem] font-semibold tracking-[0.1em] uppercase sm:text-xs sm:tracking-[0.16em]">
+                <p className="text-[0.6875rem] font-semibold tracking-[0.04em] uppercase min-[400px]:tracking-[0.1em] sm:text-xs sm:tracking-[0.16em]">
                   Wishlists
                 </p>
                 <p className="mt-6 font-land-serif text-4xl italic">
@@ -101,7 +104,7 @@ export function RailDashboard() {
                 </h2>
                 <Link
                   href="/wishes"
-                  className="text-sm text-land-muted hover:text-land-text"
+                  className="-m-3 p-3 text-sm text-land-muted hover:text-land-text"
                 >
                   View all
                 </Link>
@@ -189,8 +192,11 @@ export function RailDashboard() {
 
 function Kpi({ label, value, d }: { label: string; value: string; d: number }) {
   return (
-    <div className="l-fade-in l-card rounded-3xl p-4 sm:p-5" style={delay(d)}>
-      <p className="text-[0.65rem] tracking-[0.1em] break-words text-land-muted uppercase sm:text-xs sm:tracking-[0.16em]">
+    <div
+      className="l-fade-in l-card rounded-3xl p-3 min-[400px]:p-4 sm:p-5"
+      style={delay(d)}
+    >
+      <p className="text-[0.6875rem] tracking-[0.04em] break-words text-land-muted uppercase min-[400px]:tracking-[0.1em] sm:text-xs sm:tracking-[0.16em]">
         {label}
       </p>
       <p className="mt-6 font-land-serif text-4xl italic">{value}</p>

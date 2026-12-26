@@ -81,7 +81,15 @@ export function WishlistDetailView({ wishlistId }: { wishlistId: number }) {
       ) : null}
 
       <Tabs defaultValue="wishes" className="gap-6">
-        <TabsList className="h-11 bg-sand/70 p-1">
+        {/* Wider than a phone: the row scrolls inside itself, not the page */}
+        <TabsList
+          className="max-w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden bg-sand/70 p-1 *:flex-none group-data-horizontal/tabs:h-11 [&::-webkit-scrollbar]:hidden"
+          onClick={(event) =>
+            (event.target as HTMLElement)
+              .closest("[role=tab]")
+              ?.scrollIntoView({ block: "nearest", inline: "nearest" })
+          }
+        >
           <TabsTrigger value="wishes" className="px-4">
             Wishes{wishesQuery.data ? ` · ${wishes.length}` : ""}
           </TabsTrigger>

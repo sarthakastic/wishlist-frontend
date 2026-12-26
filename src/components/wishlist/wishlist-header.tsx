@@ -30,9 +30,9 @@ export function WishlistHeader({
   return (
     <header className="overflow-hidden rounded-3xl bg-card shadow-soft ring-1 ring-border">
       <div className="flex flex-col-reverse bg-land-elevated sm:flex-row sm:items-stretch">
-        <div className="flex flex-1 flex-col justify-end gap-3 p-6 sm:p-10">
+        <div className="flex min-w-0 flex-1 flex-col justify-end gap-3 p-6 sm:p-10">
           <VisibilityBadge visibility={wishlist.visibility} />
-          <h1 className="font-land-sans text-3xl font-medium tracking-[-0.04em] text-land-text sm:text-5xl">
+          <h1 className="font-land-sans text-3xl font-medium tracking-[-0.04em] [overflow-wrap:anywhere] text-land-text sm:text-5xl">
             {wishlist.title}
           </h1>
         </div>
@@ -61,7 +61,7 @@ export function WishlistHeader({
             <span>Viewing a public wishlist</span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={() => setShareOpen(true)}>
             <Share2 data-icon="inline-start" />
             Share
