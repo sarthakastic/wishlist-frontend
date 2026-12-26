@@ -247,7 +247,7 @@ export function Features() {
               </h3>
               <p className="mt-3 leading-relaxed text-land-muted">
                 Cashfree splits each payment and settles it to the wisher’s account,
-                usually the next working day. Wisho never holds the money.
+                usually within 2 working days. Wisho never holds the money.
               </p>
             </Card>
           </Reveal>
@@ -402,7 +402,7 @@ const FAQS = [
   },
   {
     q: "When does the money reach the wisher?",
-    a: "Payments are handled by Cashfree, which settles each contribution to the wisher’s bank account, usually the next working day.",
+    a: "Payments are handled by Cashfree, which settles each contribution to the wisher’s bank account, usually within 2 working days.",
   },
   {
     q: "How do I start receiving contributions?",

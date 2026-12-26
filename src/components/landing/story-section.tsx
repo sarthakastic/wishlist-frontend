@@ -24,7 +24,7 @@ const CHAPTERS = [
     body: "Her uncle gifts the cookware set on his own. Others put in ₹500 with a note, a couple stay anonymous, and the bar fills up.",
   },
   {
-    kicker: "Next working day",
+    kicker: "Two working days later",
     title: "It lands in her bank. All of it.",
     body: "Cashfree settles each contribution straight to Riya's account. No platform fee, nothing held in between.",
   },
@@ -264,7 +264,7 @@ function BankScreen() {
           {[
             ["Platform fee", "₹0"],
             ["Settled by", "Cashfree"],
-            ["When", "Next working day"],
+            ["When", "Usually 2 working days"],
           ].map(([label, value]) => (
             <p
               key={label}

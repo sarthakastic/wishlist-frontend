@@ -211,7 +211,7 @@ function HeroPreview() {
         style={delay(900)}
       >
         <Landmark className="size-4 text-land-accent" />
-        Settles to their bank · next working day
+        Settles to their bank · usually 2 working days
       </div>
     </div>
   );
