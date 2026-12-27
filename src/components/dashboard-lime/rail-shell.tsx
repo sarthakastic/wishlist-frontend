@@ -16,17 +16,17 @@ import { ThemeToggle } from "@/components/landing/landing-shell";
 import { useCurrentUser } from "@/hooks/queries/use-current-user";
 import { cn } from "@/lib/utils";
 
-/** Signed-in lime pages: the lime icon rail (a pill row on phones) and a header */
+/** Signed-in lime pages: the lime rail of named icons (a bar on phones) and a header */
 export function RailShell({ children }: { children: ReactNode }) {
   const { data: user } = useCurrentUser();
 
   return (
     <div className="flex min-h-svh">
-      <aside className="sticky top-0 hidden h-svh w-20 shrink-0 flex-col items-center justify-between bg-land-lime py-6 text-land-on-lime md:flex">
+      <aside className="sticky top-0 hidden h-svh w-24 shrink-0 flex-col items-center justify-between gap-2 overflow-y-auto bg-land-lime py-6 text-land-on-lime md:flex [@media(max-height:480px)]:py-1">
         <Link
           href="/dashboard"
           aria-label="Dashboard"
-          className="grid size-12 place-items-center text-2xl font-semibold tracking-[-0.06em]"
+          className="grid size-12 shrink-0 place-items-center text-2xl font-semibold tracking-[-0.06em]"
         >
           w.
         </Link>
@@ -67,22 +67,24 @@ function ActiveMobileNav() {
 
 function RailLinks({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Main" className="flex flex-col gap-3">
+    <nav
+      aria-label="Main"
+      className="flex shrink-0 flex-col gap-3 [@media(max-height:480px)]:gap-0.5"
+    >
       {DASH_NAV.map((item) => {
         const active = isCurrentPage(pathname, item.href);
         return (
           <Link
             key={item.href}
             href={item.href}
-            title={item.label}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "grid size-12 place-items-center rounded-2xl transition-colors",
+              "flex w-[5.25rem] flex-col items-center gap-1 rounded-2xl py-2 text-[0.6875rem] font-medium whitespace-nowrap transition-colors",
               active ? "bg-land-on-lime text-land-lime" : "hover:bg-land-on-lime/10",
             )}
           >
             <item.icon className="size-5" />
-            <span className="sr-only">{item.label}</span>
+            {item.label}
           </Link>
         );
       })}

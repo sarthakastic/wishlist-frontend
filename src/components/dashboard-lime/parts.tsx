@@ -184,15 +184,15 @@ export function SignOutButton({
       type="button"
       onClick={() => logout.mutate()}
       disabled={logout.isPending}
-      aria-label="Sign out"
       className={cn(
         "inline-flex min-h-11 items-center gap-2 text-sm text-land-muted transition-colors hover:text-land-text",
-        compact && "size-12 justify-center",
+        compact &&
+          "w-[5.25rem] shrink-0 flex-col justify-center gap-1 text-[0.6875rem] font-medium",
         className,
       )}
     >
-      <LogOut className="size-4" />
-      {compact ? null : "Sign out"}
+      <LogOut className={compact ? "size-5" : "size-4"} />
+      Sign out
     </button>
   );
 }
