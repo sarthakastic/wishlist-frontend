@@ -133,8 +133,8 @@ function AccountSummary({
 
       {account.status === "pending" ? (
         <p className="text-sm text-land-muted">
-          Cashfree is verifying your bank account, usually within a few minutes. Friends
-          can contribute once it&apos;s active.
+          Cashfree is verifying your details. KYC usually takes 24 to 48 hours to
+          complete. Friends can contribute once your account is active.
         </p>
       ) : null}
       {account.status === "failed" && account.statusReason ? (
