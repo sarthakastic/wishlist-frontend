@@ -4,6 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
 import { fieldA11y, FormField } from "@/components/common/form-field";
+import {
+  FieldLoading,
+  LinkHint,
+  LinkLoading,
+} from "@/components/wishlist/autofill-loading";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useCreateWish, useUpdateWish } from "@/hooks/mutations/use-wish-mutations";
+import { useLinkAutofill } from "@/hooks/use-link-autofill";
 import { DISPLAY_CURRENCY } from "@/lib/config";
 import { ApiError } from "@/lib/api/api-error";
 import {
@@ -61,7 +67,16 @@ export function WishFormDialog({
       : { title: "", amount: "", url: "", status: "pending" },
   });
   const { errors } = form.formState;
-  const status = useWatch({ control: form.control, name: "status" });
+  const [status, url] = useWatch({ control: form.control, name: ["status", "url"] });
+  const autofill = useLinkAutofill({
+    url,
+    getValues: form.getValues,
+    setField: (field, value) => {
+      form.setValue(field, value, { shouldDirty: true });
+      form.clearErrors(field);
+    },
+    focusField: (field) => form.setFocus(field),
+  });
 
   function showApiError(error: ApiError) {
     if (error.fieldErrors.length) {
@@ -106,38 +121,52 @@ export function WishFormDialog({
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-5" noValidate>
+          <FormField
+            id="wish-url"
+            label="Product or experience link"
+            optional
+            hint={
+              <LinkHint
+                loading={autofill.loading}
+                message={autofill.message}
+                fallback="Paste a link and we'll try to fill in the name and price"
+              />
+            }
+            error={errors.url?.message}
+          >
+            <LinkLoading loading={autofill.loading}>
+              <Input
+                {...fieldA11y("wish-url", errors.url?.message)}
+                type="url"
+                placeholder="https://"
+                aria-busy={autofill.loading}
+                {...form.register("url")}
+                onPaste={autofill.onPaste}
+              />
+            </LinkLoading>
+          </FormField>
           <FormField id="wish-title" label="Wish" error={errors.title?.message}>
-            <Input
-              {...fieldA11y("wish-title", errors.title?.message)}
-              placeholder="e.g. Espresso machine"
-              {...form.register("title")}
-            />
+            <FieldLoading loading={autofill.loading} className="w-3/5">
+              <Input
+                {...fieldA11y("wish-title", errors.title?.message)}
+                placeholder="e.g. Espresso machine"
+                {...form.register("title")}
+              />
+            </FieldLoading>
           </FormField>
           <FormField
             id="wish-amount"
             label={`Amount (${DISPLAY_CURRENCY})`}
             error={errors.amount?.message}
           >
-            <Input
-              {...fieldA11y("wish-amount", errors.amount?.message)}
-              inputMode="decimal"
-              placeholder="25000"
-              {...form.register("amount")}
-            />
-          </FormField>
-          <FormField
-            id="wish-url"
-            label="Product or experience link"
-            optional
-            hint="Where guests can find it"
-            error={errors.url?.message}
-          >
-            <Input
-              {...fieldA11y("wish-url", errors.url?.message)}
-              type="url"
-              placeholder="https://"
-              {...form.register("url")}
-            />
+            <FieldLoading loading={autofill.loading} className="w-16">
+              <Input
+                {...fieldA11y("wish-amount", errors.amount?.message)}
+                inputMode="decimal"
+                placeholder="25000"
+                {...form.register("amount")}
+              />
+            </FieldLoading>
           </FormField>
           {wish ? (
             <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3">

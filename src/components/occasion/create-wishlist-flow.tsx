@@ -12,6 +12,11 @@ import { ComingSoonBadge, ComingSoonNote } from "@/components/common/coming-soon
 import { fieldA11y, FormField } from "@/components/common/form-field";
 import { OccasionSelector } from "@/components/occasion/occasion-selector";
 import { StepIndicator } from "@/components/occasion/step-indicator";
+import {
+  FieldLoading,
+  LinkHint,
+  LinkLoading,
+} from "@/components/wishlist/autofill-loading";
 import { VisibilityPicker } from "@/components/wishlist/visibility-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { usePublishWishlist } from "@/hooks/mutations/use-wishlist-mutations";
+import { useLinkAutofill } from "@/hooks/use-link-autofill";
 import { DISPLAY_CURRENCY } from "@/lib/config";
 import { formatAmount } from "@/lib/format";
 import { getOccasion } from "@/lib/occasions";
@@ -36,6 +42,8 @@ type Form = UseFormReturn<CreateWishlistValues>;
 export function CreateWishlistFlow() {
   const router = useRouter();
   const [step, setStep] = useState(0);
+  // Continue was pressed with something missing: show every error, not only touched ones
+  const [attempted, setAttempted] = useState(false);
   const publish = usePublishWishlist();
 
   const form = useForm<CreateWishlistValues>({
@@ -52,6 +60,7 @@ export function CreateWishlistFlow() {
 
   async function next() {
     const valid = await form.trigger([...STEP_FIELDS[step]], { shouldFocus: true });
+    setAttempted(!valid);
     if (valid) setStep((s) => Math.min(s + 1, STEPS.length - 1));
   }
 
@@ -102,7 +111,7 @@ export function CreateWishlistFlow() {
       <div key={step} className="animate-rise">
         {step === 0 ? <OccasionStep form={form} /> : null}
         {step === 1 ? <DetailsStep form={form} /> : null}
-        {step === 2 ? <WishesStep form={form} /> : null}
+        {step === 2 ? <WishesStep form={form} attempted={attempted} /> : null}
         {step === 3 ? <PreviewStep form={form} /> : null}
       </div>
 
@@ -254,7 +263,7 @@ function DetailsStep({ form }: { form: Form }) {
   );
 }
 
-function WishesStep({ form }: { form: Form }) {
+function WishesStep({ form, attempted }: { form: Form; attempted: boolean }) {
   const wishes = useFieldArray({ control: form.control, name: "wishes" });
   const collaborators = useFieldArray({ control: form.control, name: "collaborators" });
   const [occasionType, visibility] = useWatch({
@@ -272,67 +281,26 @@ function WishesStep({ form }: { form: Form }) {
           description="Start with a few. You can always add more later."
         />
         <div className="space-y-4">
-          {wishes.fields.map((field, index) => {
-            const e = errors.wishes?.[index];
-            return (
-              <div
-                key={field.id}
-                className="grid gap-4 rounded-2xl bg-card p-5 shadow-soft ring-1 ring-border sm:grid-cols-[1.4fr_0.8fr_1.4fr_auto] sm:items-start"
-              >
-                <FormField
-                  id={`wish-${index}-title`}
-                  label="Wish"
-                  error={e?.title?.message}
-                >
-                  <Input
-                    {...fieldA11y(`wish-${index}-title`, e?.title?.message)}
-                    placeholder={occasion.wishIdeas[index % occasion.wishIdeas.length]}
-                    {...form.register(`wishes.${index}.title`)}
-                  />
-                </FormField>
-                <FormField
-                  id={`wish-${index}-amount`}
-                  label={`Amount (${DISPLAY_CURRENCY})`}
-                  error={e?.amount?.message}
-                >
-                  <Input
-                    {...fieldA11y(`wish-${index}-amount`, e?.amount?.message)}
-                    inputMode="decimal"
-                    placeholder="25000"
-                    {...form.register(`wishes.${index}.amount`)}
-                  />
-                </FormField>
-                <FormField
-                  id={`wish-${index}-url`}
-                  label="Link"
-                  optional
-                  error={e?.url?.message}
-                >
-                  <Input
-                    {...fieldA11y(`wish-${index}-url`, e?.url?.message)}
-                    type="url"
-                    placeholder="https://"
-                    {...form.register(`wishes.${index}.url`)}
-                  />
-                </FormField>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="sm:mt-7"
-                  aria-label={`Remove wish ${index + 1}`}
-                  onClick={() => wishes.remove(index)}
-                >
-                  <Trash2 />
-                </Button>
-              </div>
-            );
-          })}
+          {wishes.fields.map((field, index) => (
+            <WishRow
+              key={field.id}
+              form={form}
+              index={index}
+              showErrors={attempted}
+              titlePlaceholder={occasion.wishIdeas[index % occasion.wishIdeas.length]}
+              onRemove={() => wishes.remove(index)}
+            />
+          ))}
           <Button
             type="button"
             variant="outline"
             className="w-full border-dashed"
-            onClick={() => wishes.append({ title: "", amount: "", url: "" })}
+            onClick={() =>
+              wishes.append(
+                { title: "", amount: "", url: "" },
+                { focusName: `wishes.${wishes.fields.length}.url` },
+              )
+            }
           >
             <Plus data-icon="inline-start" />
             Add a wish
@@ -416,6 +384,98 @@ function WishesStep({ form }: { form: Form }) {
         </div>
       </div>
     </section>
+  );
+}
+
+function WishRow({
+  form,
+  index,
+  showErrors,
+  titlePlaceholder,
+  onRemove,
+}: {
+  form: Form;
+  index: number;
+  showErrors: boolean;
+  titlePlaceholder: string;
+  onRemove: () => void;
+}) {
+  const url = useWatch({ control: form.control, name: `wishes.${index}.url` }) ?? "";
+  const { errors, touchedFields } = form.formState;
+  const touched = touchedFields.wishes?.[index];
+  // A new row is validated as soon as it's added; wait until it has been used
+  const errorFor = (field: "title" | "amount" | "url") =>
+    showErrors || touched?.[field] ? errors.wishes?.[index]?.[field]?.message : undefined;
+  const autofill = useLinkAutofill({
+    url,
+    getValues: () => form.getValues(`wishes.${index}`),
+    setField: (field, value) => {
+      form.setValue(`wishes.${index}.${field}`, value, { shouldDirty: true });
+      form.clearErrors(`wishes.${index}.${field}`);
+    },
+    focusField: (field) => form.setFocus(`wishes.${index}.${field}`),
+  });
+
+  return (
+    <div className="grid gap-4 rounded-2xl bg-card p-5 shadow-soft ring-1 ring-border sm:grid-cols-[1.4fr_1.4fr_0.8fr_auto] sm:items-start">
+      <FormField
+        id={`wish-${index}-url`}
+        label="Link"
+        optional
+        hint={
+          <LinkHint
+            loading={autofill.loading}
+            message={autofill.message}
+            fallback="Paste a link to fill in the rest"
+          />
+        }
+        error={errorFor("url")}
+      >
+        <LinkLoading loading={autofill.loading}>
+          <Input
+            {...fieldA11y(`wish-${index}-url`, errorFor("url"))}
+            type="url"
+            placeholder="https://"
+            aria-busy={autofill.loading}
+            {...form.register(`wishes.${index}.url`)}
+            onPaste={autofill.onPaste}
+          />
+        </LinkLoading>
+      </FormField>
+      <FormField id={`wish-${index}-title`} label="Wish" error={errorFor("title")}>
+        <FieldLoading loading={autofill.loading} className="w-3/5">
+          <Input
+            {...fieldA11y(`wish-${index}-title`, errorFor("title"))}
+            placeholder={titlePlaceholder}
+            {...form.register(`wishes.${index}.title`)}
+          />
+        </FieldLoading>
+      </FormField>
+      <FormField
+        id={`wish-${index}-amount`}
+        label={`Amount (${DISPLAY_CURRENCY})`}
+        error={errorFor("amount")}
+      >
+        <FieldLoading loading={autofill.loading} className="w-16">
+          <Input
+            {...fieldA11y(`wish-${index}-amount`, errorFor("amount"))}
+            inputMode="decimal"
+            placeholder="25000"
+            {...form.register(`wishes.${index}.amount`)}
+          />
+        </FieldLoading>
+      </FormField>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="sm:mt-7"
+        aria-label={`Remove wish ${index + 1}`}
+        onClick={onRemove}
+      >
+        <Trash2 />
+      </Button>
+    </div>
   );
 }
 

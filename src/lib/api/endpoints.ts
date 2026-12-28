@@ -30,4 +30,5 @@ export const endpoints = {
     received: "/contributions/received",
     detail: (id: number) => `/contributions/${id}`,
   },
+  linkPreview: "/link-preview",
 } as const;
