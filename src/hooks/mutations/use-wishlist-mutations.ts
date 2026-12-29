@@ -9,7 +9,7 @@ import {
   type CreateWishlistInput,
   type UpdateWishlistInput,
 } from "@/services/wishlist.service";
-import type { CollaboratorRole, WishlistSummary } from "@/types/domain/wishlist";
+import type { WishlistSummary } from "@/types/domain/wishlist";
 
 export interface PublishWishlistInput extends CreateWishlistInput {
   wishes: CreateWishInput[];
@@ -18,6 +18,8 @@ export interface PublishWishlistInput extends CreateWishlistInput {
 export interface PublishWishlistResult {
   wishlist: WishlistSummary;
   failedWishes: { title: string; error: ApiError }[];
+  /** People who are invited but couldn't be emailed */
+  emailsFailed: string[];
 }
 
 /**
@@ -29,7 +31,7 @@ export function usePublishWishlist() {
 
   return useMutation<PublishWishlistResult, ApiError, PublishWishlistInput>({
     mutationFn: async ({ wishes, ...wishlistInput }) => {
-      const wishlist = await wishlistService.create(wishlistInput);
+      const { wishlist, emailsFailed } = await wishlistService.create(wishlistInput);
       const failedWishes: PublishWishlistResult["failedWishes"] = [];
       for (const wish of wishes) {
         try {
@@ -41,7 +43,7 @@ export function usePublishWishlist() {
           });
         }
       }
-      return { wishlist, failedWishes };
+      return { wishlist, failedWishes, emailsFailed };
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.wishlists.all }),
   });
@@ -74,21 +76,6 @@ export function useDeleteWishlist() {
       return queryClient.invalidateQueries({ queryKey: queryKeys.wishlists.list() });
     },
     onError: (error) => toast.error(error.message),
-  });
-}
-
-export function useAddCollaborator(wishlistId: number) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (input: { email: string; role: CollaboratorRole }) =>
-      wishlistService.addCollaborator(wishlistId, input),
-    onSuccess: () => {
-      toast.success("Collaborator added");
-      return queryClient.invalidateQueries({
-        queryKey: queryKeys.wishlists.detail(wishlistId),
-      });
-    },
   });
 }
 

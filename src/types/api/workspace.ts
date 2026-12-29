@@ -34,6 +34,11 @@ export interface ApiWorkspaceMutationResponse {
   workspace: ApiWorkspaceSummary;
 }
 
+export interface ApiWorkspaceCreateResponse extends ApiWorkspaceMutationResponse {
+  /** Invited, but couldn't be told by email */
+  emails_failed?: string[];
+}
+
 export interface ApiWorkspaceCreateRequest {
   name: string;
   visibility?: ApiVisibility;
@@ -45,14 +50,4 @@ export interface ApiWorkspaceUpdateRequest {
   name?: string;
   visibility?: ApiVisibility;
   icon?: string | null;
-}
-
-export interface ApiContributorAddRequest {
-  email: string;
-  role?: ApiCollaboratorRole;
-}
-
-export interface ApiContributorAddResponse {
-  message: string;
-  contributor: { user_id: number; email: string; role: ApiCollaboratorRole };
 }

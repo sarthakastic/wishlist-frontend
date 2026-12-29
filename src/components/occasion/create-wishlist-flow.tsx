@@ -79,7 +79,7 @@ export function CreateWishlistFlow() {
         })),
       },
       {
-        onSuccess: ({ wishlist, failedWishes }) => {
+        onSuccess: ({ wishlist, failedWishes, emailsFailed }) => {
           if (failedWishes.length) {
             toast.warning(
               `Wishlist created, but ${failedWishes.length} wish${failedWishes.length > 1 ? "es" : ""} couldn't be saved: ${failedWishes.map((f) => f.title).join(", ")}`,
@@ -87,18 +87,15 @@ export function CreateWishlistFlow() {
           } else {
             toast.success("Your wishlist is live");
           }
+          if (emailsFailed.length) {
+            toast.warning(
+              `We couldn't email ${emailsFailed.join(", ")}. Ask them to sign in to Wisho with that address to accept.`,
+            );
+          }
           router.push(`/wishes/${wishlist.id}`);
         },
         onError: (error) => {
-          // Backend rejects unknown collaborator emails with a 404
-          if (error.status === 404 && error.message.startsWith("Users not found")) {
-            setStep(2);
-            form.setError("root", {
-              message: `${error.message.replace("Users not found", "These people don't have a Wisho account yet")}. Remove them, or ask them to sign in once first.`,
-            });
-          } else {
-            form.setError("root", { message: error.message });
-          }
+          form.setError("root", { message: error.message });
         },
       },
     );
@@ -336,8 +333,8 @@ function WishesStep({ form, attempted }: { form: Form; attempted: boolean }) {
         <div className="space-y-3">
           <p className="text-[0.82rem] font-medium text-plum">Collaborators</p>
           <p className="text-xs text-muted-foreground">
-            Collaborators can add and edit wishes with you. They need to have signed in to
-            Wisho once.
+            We&apos;ll send them an invite. Once they accept, they can add and edit wishes
+            with you.
           </p>
           {collaborators.fields.map((field, index) => {
             const error = errors.collaborators?.[index]?.email?.message;
@@ -379,7 +376,7 @@ function WishesStep({ form, attempted }: { form: Form; attempted: boolean }) {
             onClick={() => collaborators.append({ email: "" })}
           >
             <Plus data-icon="inline-start" />
-            Add collaborator
+            Invite someone
           </Button>
         </div>
       </div>
@@ -540,7 +537,7 @@ function PreviewStep({ form }: { form: Form }) {
               "border-t border-border px-6 py-4 text-sm text-muted-foreground sm:px-8",
             )}
           >
-            Shared with{" "}
+            Inviting{" "}
             {values.collaborators.map((c) => c.email.trim().toLowerCase()).join(", ")}
           </p>
         ) : null}

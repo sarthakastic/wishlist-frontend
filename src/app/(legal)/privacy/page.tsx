@@ -27,6 +27,10 @@ export default function PrivacyPage() {
             people you share them with.
           </li>
           <li>
+            <strong>Invites:</strong> the email address of anyone you invite to a
+            wishlist, even if they don&apos;t have an account.
+          </li>
+          <li>
             <strong>Contributions:</strong> the wish, amount, date, payment status,
             payment references and any message you add.
           </li>
@@ -52,6 +56,7 @@ export default function PrivacyPage() {
           To sign you in, show and share your wishlists, process and track contributions,
           settle money to wishers, and answer your questions.
         </p>
+        <p>To email people who are invited to a wishlist.</p>
       </LegalSection>
 
       <LegalSection title="Who can see it">
@@ -68,7 +73,8 @@ export default function PrivacyPage() {
           <li>
             <strong>Google</strong> handles sign-in, and{" "}
             <strong>Cashfree Payments</strong> handles payments, account verification and
-            settlement. Each has its own privacy policy.
+            settlement. Each has its own privacy policy. Google also delivers the emails
+            Wisho sends, through Gmail.
           </li>
           <li>
             <strong>Hosting and other providers:</strong> Vercel hosts the website and

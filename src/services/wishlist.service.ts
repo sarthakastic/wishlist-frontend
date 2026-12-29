@@ -1,9 +1,8 @@
 import { apiClient } from "@/lib/api/axios";
 import { endpoints } from "@/lib/api/endpoints";
 import type {
-  ApiContributorAddRequest,
-  ApiContributorAddResponse,
   ApiWorkspaceCreateRequest,
+  ApiWorkspaceCreateResponse,
   ApiWorkspaceDetail,
   ApiWorkspaceListResponse,
   ApiWorkspaceMutationResponse,
@@ -12,7 +11,6 @@ import type {
 } from "@/types/api/workspace";
 import {
   WISHLIST_ICONS,
-  type CollaboratorRole,
   type Visibility,
   type WishlistDetail,
   type WishlistIcon,
@@ -80,18 +78,23 @@ export const wishlistService = {
     return toDetail(data);
   },
 
-  async create(input: CreateWishlistInput): Promise<WishlistSummary> {
+  async create(
+    input: CreateWishlistInput,
+  ): Promise<{ wishlist: WishlistSummary; emailsFailed: string[] }> {
     const body: ApiWorkspaceCreateRequest = {
       name: input.title,
       visibility: input.visibility,
       icon: input.icon,
       contributor_emails: input.collaboratorEmails,
     };
-    const { data } = await apiClient.post<ApiWorkspaceMutationResponse>(
+    const { data } = await apiClient.post<ApiWorkspaceCreateResponse>(
       endpoints.workspaces.list,
       body,
     );
-    return toSummary(data.workspace);
+    return {
+      wishlist: toSummary(data.workspace),
+      emailsFailed: data.emails_failed ?? [],
+    };
   },
 
   async update(id: number, input: UpdateWishlistInput): Promise<WishlistSummary> {
@@ -108,17 +111,6 @@ export const wishlistService = {
 
   async remove(id: number): Promise<void> {
     await apiClient.delete(endpoints.workspaces.detail(id));
-  },
-
-  async addCollaborator(
-    id: number,
-    input: { email: string; role: CollaboratorRole },
-  ): Promise<void> {
-    const body: ApiContributorAddRequest = { email: input.email, role: input.role };
-    await apiClient.post<ApiContributorAddResponse>(
-      endpoints.workspaces.contributors(id),
-      body,
-    );
   },
 
   async removeCollaborator(id: number, userId: number): Promise<void> {

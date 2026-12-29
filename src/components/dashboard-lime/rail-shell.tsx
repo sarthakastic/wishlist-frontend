@@ -13,6 +13,7 @@ import {
   TodayLabel,
 } from "@/components/dashboard-lime/parts";
 import { ThemeToggle } from "@/components/landing/landing-shell";
+import { ReceivedInvitations } from "@/components/wishlist/received-invitations";
 import { useCurrentUser } from "@/hooks/queries/use-current-user";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +52,7 @@ export function RailShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
+        <ReceivedInvitations />
         {children}
       </div>
     </div>

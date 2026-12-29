@@ -11,8 +11,12 @@ export const queryKeys = {
     wishes: (id: number, status?: WishStatus) =>
       [...queryKeys.wishlists.all, "wishes", id, status ?? "all"] as const,
     wishesRoot: (id: number) => [...queryKeys.wishlists.all, "wishes", id] as const,
+    invitations: (id: number) => [...queryKeys.wishlists.all, "invitations", id] as const,
     funding: (id: number) => [...queryKeys.wishlists.all, "funding", id] as const,
   },
+
+  /** Wishlist invites waiting for the signed-in person */
+  receivedInvitations: ["received-invitations"] as const,
 
   receivingAccount: ["receiving-account"] as const,
 
